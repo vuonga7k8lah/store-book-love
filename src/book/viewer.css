@@ -1,0 +1,3 @@
+.viewer { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.viewer-nav { display: flex; gap: 12px; }
+.leaf { overflow: hidden; background: #faf6ef; }

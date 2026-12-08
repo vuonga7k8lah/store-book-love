@@ -1,0 +1,4 @@
+body { margin: 0; background: #14100f; color: #f6ece6; font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
+button, .btn { font: inherit; font-size: 15px; padding: 10px 16px; border-radius: 999px; border: 0; background: #f6ece6; color: #5a1a1f; cursor: pointer; text-decoration: none; }
+.app { min-height: 100dvh; padding: 12px; box-sizing: border-box; }
+.bar { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
