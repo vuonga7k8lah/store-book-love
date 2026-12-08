@@ -6,5 +6,6 @@ declare module 'page-flip' {
     flipNext(): void
     flipPrev(): void
     destroy(): void
+    getRender(): { render: (time: number) => void }
   }
 }

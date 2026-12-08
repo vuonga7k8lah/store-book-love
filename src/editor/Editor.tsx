@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { BookStore } from '../store/bookStore'
 import { compressImage } from '../store/image'
-import { useBook } from '../store/useBook'
+import { SAVE_ERROR, useBook } from '../store/useBook'
 import type { SlotValue, Template } from '../template/types'
 import { Field } from './fields'
 import './editor.css'
@@ -25,9 +25,10 @@ export function Editor({ template, store }: { template: Template; store: BookSto
 
   const addPhoto = async (slotId: string, file: File) => {
     setBusy(true)
+    setError('')
     try {
       const blob = await compressImage(file)
-      const photoId = await store.putPhoto(blob)
+      const photoId = await store.putPhoto(blob).catch(() => { throw new Error(SAVE_ERROR) })
       setValue(slotId, { photoId, x: 50, y: 50, zoom: 1 })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không thêm được ảnh.')

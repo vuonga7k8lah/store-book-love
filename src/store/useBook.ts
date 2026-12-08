@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { emptyBook, type BookData, type PhotoValue, type Template } from '../template/types'
 import type { BookStore } from './bookStore'
 
-const SAVE_ERROR = 'Không lưu được bản nháp. Máy có thể hết chỗ hoặc đang duyệt riêng tư.'
+export const SAVE_ERROR = 'Không lưu được bản nháp. Máy có thể hết chỗ hoặc đang duyệt riêng tư.'
 
 export function useBook(template: Template, store: BookStore) {
   const [data, setData] = useState<BookData>()
@@ -25,7 +25,9 @@ export function useBook(template: Template, store: BookStore) {
     const next = change(latest.current!)
     latest.current = next
     setData(next)
-    store.save(next).then(() => setError(''), () => setError(SAVE_ERROR))
+    // Xin trình duyệt đừng tự xoá bản nháp (Safari xoá sau 7 ngày không ghé).
+    navigator.storage?.persist?.().catch(() => {})
+    store.save(next).then(() => setError(e => (e === SAVE_ERROR ? '' : e)), () => setError(SAVE_ERROR))
   }, [store])
 
   useEffect(() => {

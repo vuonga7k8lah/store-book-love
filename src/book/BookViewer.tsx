@@ -16,6 +16,15 @@ function useViewport() {
   return size
 }
 
+// page-flip.destroy() không dừng vòng requestAnimationFrame của nó: chặn đúng lần hẹn khung hình kế tiếp.
+function stopLoop(book: PageFlip) {
+  book.getRender().render = () => {
+    const raf = globalThis.requestAnimationFrame
+    globalThis.requestAnimationFrame = () => 0
+    queueMicrotask(() => { globalThis.requestAnimationFrame = raf })
+  }
+}
+
 export function BookViewer({ template, data, photoUrl }: Props) {
   const pages = visiblePages(template, data)
   const host = useRef<HTMLDivElement>(null)
@@ -45,7 +54,11 @@ export function BookViewer({ template, data, photoUrl }: Props) {
     book.loadFromHTML(nodes)
     book.on('flip', e => { index.current = e.data as number })
     flip.current = book
-    return () => { book.destroy(); flip.current = null }
+    return () => {
+      stopLoop(book)
+      book.destroy()
+      flip.current = null
+    }
   }, [nodes, pageW, pageH])
 
   return (

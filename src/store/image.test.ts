@@ -9,3 +9,15 @@ test('file hỏng báo lỗi tiếng Việt và giữ hướng EXIF', async () =
   await expect(compressImage(new Blob(['x']))).rejects.toThrow('Không đọc được ảnh này')
   expect(decode).toHaveBeenCalledWith(expect.anything(), { imageOrientation: 'from-image' })
 })
+
+test('trình duyệt cũ không hiểu from-image thì giải mã bằng <img>', async () => {
+  vi.stubGlobal('createImageBitmap', vi.fn().mockRejectedValue(new TypeError('bad enum')))
+  vi.stubGlobal('Image', class { src = ''; naturalWidth = 3000; naturalHeight = 4000; decode = async () => {} })
+  URL.createObjectURL = () => 'blob:x'
+  URL.revokeObjectURL = () => {}
+  const draw = vi.fn()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: draw } as never)
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(cb => cb(new Blob(['ok'])))
+  await expect(compressImage(new Blob(['x']))).resolves.toBeInstanceOf(Blob)
+  expect(draw).toHaveBeenCalledWith(expect.anything(), 0, 0, 1200, 1600)
+})
