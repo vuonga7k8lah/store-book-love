@@ -32,7 +32,7 @@ export function BookViewer({ template, data, photoUrl }: Props) {
   }), [ids])
 
   const landscape = w > h
-  const pageW = Math.floor(Math.min((w - 24) / (landscape ? 2 : 1), (h - 130) * 0.75))
+  const pageW = Math.floor(Math.min((w - 24) / (landscape ? 2 : 1), (h - 160) * 0.75))
   const pageH = Math.floor(pageW / 0.75)
 
   useEffect(() => {
