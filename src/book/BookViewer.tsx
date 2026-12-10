@@ -48,6 +48,7 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
   const [preferredChapter, setPreferredChapter] = useState<string | null>(null)
   const downRef = useRef<{ x: number; y: number; t: number } | null>(null)
   const suppressTapFlip = useRef(false)
+  const activePillRef = useRef<HTMLButtonElement | null>(null)
   const [zoom, setZoom] = useState<{ items: LightboxMedia[]; index: number; pageTitle: string } | null>(null)
   const { w, h } = useViewport()
 
@@ -60,10 +61,12 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
   }), [ids])
 
   const hasChapters = Boolean(template.chapters?.length)
-  const chromeH = hasChapters ? 196 : 150
   const landscape = w > h && w >= 720
-  const pageW = Math.max(220, Math.floor(Math.min((w - 24) / (landscape ? 2 : 1), (h - chromeH) * 0.75)))
+  const chromeH = hasChapters ? (landscape ? 182 : 146) : 124
+  const padX = w < 480 ? 12 : 24
+  const pageW = Math.max(220, Math.floor(Math.min((w - padX) / (landscape ? 2 : 1), (h - chromeH) * 0.75)))
   const pageH = Math.floor(pageW / 0.75)
+  const canFullscreen = typeof document !== 'undefined' && typeof document.documentElement?.requestFullscreen === 'function'
 
   useEffect(() => {
     const root = document.createElement('div')
@@ -127,6 +130,10 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
     ?? visibleChapters.at(-1)
     ?? chapterStarts[0]?.id
 
+  useEffect(() => {
+    activePillRef.current?.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+  }, [activeChapterId])
+
   const counterLabel =
     visibleIndices.length === 2
       ? `${visibleIndices[0] + 1}–${visibleIndices[1] + 1} / ${pages.length}`
@@ -172,6 +179,7 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
             return (
               <button
                 key={ch.id}
+                ref={active ? activePillRef : undefined}
                 type="button"
                 className={`chapter-pill${active ? ' active' : ''}`}
                 aria-current={active ? 'step' : undefined}
@@ -191,7 +199,7 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
       />
 
       <div className="viewer-nav">
-        <button type="button" onClick={() => { setPreferredChapter(null); flip.current?.flipPrev() }} aria-label="Trang trước">‹</button>
+        <button type="button" className="nav-step" onClick={() => { setPreferredChapter(null); flip.current?.flipPrev() }} aria-label="Trang trước">‹</button>
         <span className="page-counter" aria-live="polite">{counterLabel}</span>
         {music && (
           <button
@@ -201,16 +209,21 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
             aria-pressed={music.playing}
             onClick={music.toggle}
           >
-            {music.playing ? '♪ Một Đời (Đang phát)' : '♪ Nhạc Một Đời'}
+            <span className="music-disc" aria-hidden="true">♪</span>
+            <span>{music.playing ? 'Một Đời' : 'Một Đời'}</span>
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()}
-        >
-          Toàn màn hình
-        </button>
-        <button type="button" onClick={() => { setPreferredChapter(null); flip.current?.flipNext() }} aria-label="Trang sau">›</button>
+        {canFullscreen && (
+          <button
+            type="button"
+            className="nav-full"
+            aria-label="Toàn màn hình"
+            onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()}
+          >
+            Toàn màn hình
+          </button>
+        )}
+        <button type="button" className="nav-step" onClick={() => { setPreferredChapter(null); flip.current?.flipNext() }} aria-label="Trang sau">›</button>
       </div>
 
       {music?.notice && (

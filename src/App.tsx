@@ -11,6 +11,7 @@ function GiftCard({ onOpen }: { onOpen: (withMusic: boolean) => void }) {
   return (
     <section className="gift-screen">
       <div className="gift-card">
+        <div className="wax-seal" aria-hidden="true">V ♥ H</div>
         <span className="gift-kicker">Món quà kỷ niệm 3 năm yêu nhau</span>
         <h1 className="gift-title">Gửi vợ yêu Phạm Hạnh</h1>
         <p className="gift-dates">17.12.2023 — 17.12.2026</p>
@@ -43,12 +44,15 @@ function GiftBookView({ music, onBackCard }: { music: MusicController; onBackCar
     <div className="book-screen">
       <div className="top-bar">
         {onBackCard ? (
-          <button type="button" className="btn subtle-btn" onClick={onBackCard}>← Thiệp mở đầu</button>
+          <button type="button" className="btn subtle-btn" aria-label="Thiệp mở đầu" onClick={onBackCard}>← Thiệp</button>
         ) : (
-          <a className="btn subtle-btn" href="#/">← Thiệp mở đầu</a>
+          <a className="btn subtle-btn" aria-label="Thiệp mở đầu" href="#/">← Thiệp</a>
         )}
         <span className="couple-badge">Hùng Vương ♥ Phạm Hạnh</span>
-        <a className="btn subtle-btn" href="#/sua">✎ Sửa sách</a>
+        <a className="btn subtle-btn edit-icon-btn" aria-label="Sửa sách" href="#/sua">
+          <span aria-hidden="true">✎</span>
+          <span className="desktop-only">Sửa</span>
+        </a>
       </div>
       {error && error !== SAVE_ERROR && <p role="alert">{error}</p>}
       {data && (

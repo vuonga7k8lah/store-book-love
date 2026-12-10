@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 export type LightboxMedia = {
   slotId: string
@@ -19,6 +19,7 @@ type Props = {
 export function Lightbox({ items, index, pageTitle, onIndex, onClose }: Props) {
   const item = items[index]
   const total = items.length
+  const swipeRef = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -49,7 +50,22 @@ export function Lightbox({ items, index, pageTitle, onIndex, onClose }: Props) {
           <button type="button" className="lightbox-close" onClick={onClose} aria-label="Đóng ảnh phóng to">✕</button>
         </div>
 
-        <div className="lightbox-stage">
+        <div
+          className="lightbox-stage"
+          onPointerDown={e => {
+            swipeRef.current = { x: e.clientX, y: e.clientY }
+          }}
+          onPointerUp={e => {
+            const s = swipeRef.current
+            swipeRef.current = null
+            if (!s || total <= 1) return
+            const dx = e.clientX - s.x
+            const dy = e.clientY - s.y
+            if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+              onIndex(dx < 0 ? (index + 1) % total : (index - 1 + total) % total)
+            }
+          }}
+        >
           {total > 1 && (
             <button
               type="button"

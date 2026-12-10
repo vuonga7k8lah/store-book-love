@@ -151,3 +151,25 @@ test('ở màn hình ngang 2 trang, bấm chương Vi vu giữ trạng thái act
   window.innerWidth = prevW
   window.innerHeight = prevH
 })
+
+test('vuốt ngang trong Lightbox trên điện thoại chuyển sang ảnh kế tiếp', () => {
+  const { container } = render(<ViewerWithMusic />)
+  const firstCoverPhoto = container.querySelector('[data-slot-id="bia_anh1"]')!
+  fireEvent.pointerDown(firstCoverPhoto, { clientX: 100, clientY: 100 })
+  fireEvent.pointerUp(firstCoverPhoto, { clientX: 101, clientY: 101 })
+
+  const stage = screen.getByRole('dialog').querySelector('.lightbox-stage')!
+  expect(screen.getByRole('dialog').textContent).toContain('1 / 2')
+
+  fireEvent.pointerDown(stage, { clientX: 260, clientY: 200 })
+  fireEvent.pointerUp(stage, { clientX: 140, clientY: 204 })
+  expect(screen.getByRole('dialog').textContent).toContain('2 / 2')
+})
+
+test('ẩn nút Toàn màn hình trên iPhone Safari khi trình duyệt không hỗ trợ requestFullscreen', () => {
+  const orig = document.documentElement.requestFullscreen
+  Object.defineProperty(document.documentElement, 'requestFullscreen', { value: undefined, configurable: true })
+  render(<ViewerWithMusic />)
+  expect(screen.queryByRole('button', { name: /Toàn màn hình/i })).toBeNull()
+  Object.defineProperty(document.documentElement, 'requestFullscreen', { value: orig, configurable: true })
+})
