@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { emptyBook, type BookData, type PhotoValue, type Template } from '../template/types'
+import { initialBook, type BookData, type PhotoValue, type Template } from '../template/types'
 import type { BookStore } from './bookStore'
 
 export const SAVE_ERROR = 'Không lưu được bản nháp. Máy có thể hết chỗ hoặc đang duyệt riêng tư.'
@@ -14,8 +14,8 @@ export function useBook(template: Template, store: BookStore) {
     store.load()
       .catch(() => { setError(SAVE_ERROR); return undefined })
       .then(saved => {
-        const empty = emptyBook(template)
-        latest.current = saved ? { ...saved, values: { ...empty.values, ...saved.values } } : empty
+        const base = initialBook(template)
+        latest.current = saved ? { ...saved, values: { ...base.values, ...saved.values } } : base
         setData(latest.current)
       })
   }, [template, store])
@@ -34,21 +34,30 @@ export function useBook(template: Template, store: BookStore) {
     for (const v of Object.values(data?.values ?? {})) {
       if (typeof v !== 'object' || Array.isArray(v)) continue
       const { photoId } = v as PhotoValue
-      if (urls[photoId] !== undefined) continue
+      if (template.presetPhotos?.[photoId] || urls[photoId] !== undefined) continue
       store.getPhoto(photoId).then(
         blob => blob && setUrls(u => (u[photoId] ? u : { ...u, [photoId]: URL.createObjectURL(blob) })),
         () => setError('Không đọc được ảnh đã lưu.'),
       )
     }
-  }, [data, urls, store])
+  }, [data, urls, store, template.presetPhotos])
 
-  const photoUrl = useCallback((id: string) => urls[id], [urls])
+  const photoUrl = useCallback(
+    (id: string) => urls[id] ?? template.presetPhotos?.[id],
+    [urls, template.presetPhotos],
+  )
+
+  const videoUrl = useCallback(
+    (id: string) => (urls[id] ? undefined : template.presetVideos?.[id]),
+    [urls, template.presetVideos],
+  )
+
   const reset = useCallback(async () => {
     await store.clear().catch(() => setError(SAVE_ERROR))
-    latest.current = emptyBook(template)
+    latest.current = initialBook(template)
     setData(latest.current)
     setUrls({})
   }, [template, store])
 
-  return { data, update, photoUrl, error, setError, reset }
+  return { data, update, photoUrl, videoUrl, error, setError, reset }
 }

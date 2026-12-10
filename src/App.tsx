@@ -1,56 +1,96 @@
 import { useEffect, useState } from 'react'
 import { BookViewer } from './book/BookViewer'
+import { useMusic, type MusicController } from './book/useMusic'
 import { Editor } from './editor/Editor'
 import { bookStore } from './store/bookStore'
 import { useBook } from './store/useBook'
 import { scrapbook } from './template/scrapbook'
-import { emptyBook } from './template/types'
 import './app.css'
 
-const demo = emptyBook(scrapbook)
-
-function Home() {
+function GiftCard({ onOpen }: { onOpen: (withMusic: boolean) => void }) {
   return (
-    <div className="home">
-      <h1>Sách lật hành trình yêu</h1>
-      <p>Chọn ảnh, viết vài dòng, và có ngay một cuốn sách lật của hai người. Miễn phí, ảnh chỉ nằm trên máy bạn.</p>
-      <p>Bản nháp lưu trong trình duyệt này. Xoá dữ liệu trình duyệt hoặc lâu không mở lại có thể làm mất.</p>
-      <h2>Mẫu: {scrapbook.name}</h2>
-      <a className="btn primary" href="#/sua">Làm sách của mình</a>
-      <a className="btn" href="#/demo">Xem sách mẫu</a>
-    </div>
+    <section className="gift-screen">
+      <div className="gift-card">
+        <span className="gift-kicker">Món quà kỷ niệm 3 năm yêu nhau</span>
+        <h1 className="gift-title">Gửi vợ yêu Phạm Hạnh</h1>
+        <p className="gift-dates">17.12.2023 — 17.12.2026</p>
+        <div className="gift-polaroids" aria-hidden="true">
+          <img src="/media/photos/m072.webp" alt="" className="gift-thumb tilt-left" />
+          <img src="/media/photos/m091.webp" alt="" className="gift-thumb tilt-right" />
+        </div>
+        <p className="gift-message">
+          1.096 ngày đi từ ánh mắt đầu tiên, những cung đường chạy bên nhau, lễ dạm ngõ, lễ ăn hỏi đến ngày mình chính thức thành vợ chồng.
+          Chồng gói trọn 98 khoảnh khắc thương nhớ của hai đứa vào cuốn sách nhỏ này tặng bé.
+        </p>
+        <div className="gift-actions">
+          <button type="button" className="btn primary gift-main-btn" onClick={() => onOpen(true)}>
+            Mở sách & bật nhạc ♪
+          </button>
+          <button type="button" className="btn gift-sub-btn" onClick={() => onOpen(false)}>
+            Mở không bật nhạc
+          </button>
+        </div>
+        <p className="gift-hint">Mẹo nhỏ: Vuốt để lật trang, hoặc chạm nhẹ vào bất kỳ tấm ảnh nào để phóng to nhé vợ ♥</p>
+      </div>
+      <a className="edit-subtle" href="#/sua">✎ Chỉnh sửa lời nhắn</a>
+    </section>
   )
 }
 
-function MyBook() {
-  const { data, photoUrl, error } = useBook(scrapbook, bookStore)
+function GiftBookView({ music, onBackCard }: { music: MusicController; onBackCard?: () => void }) {
+  const { data, photoUrl, videoUrl, error } = useBook(scrapbook, bookStore)
   return (
-    <>
-      <div className="bar"><a className="btn" href="#/sua">← Sửa sách</a></div>
+    <div className="book-screen">
+      <div className="top-bar">
+        {onBackCard ? (
+          <button type="button" className="btn subtle-btn" onClick={onBackCard}>← Thiệp mở đầu</button>
+        ) : (
+          <a className="btn subtle-btn" href="#/">← Thiệp mở đầu</a>
+        )}
+        <span className="couple-badge">Hùng Vương ♥ Phạm Hạnh</span>
+        <a className="btn subtle-btn" href="#/sua">✎ Sửa sách</a>
+      </div>
       {error && <p role="alert">{error}</p>}
-      {data && <BookViewer template={scrapbook} data={data} photoUrl={photoUrl} />}
-    </>
+      {data && (
+        <BookViewer
+          template={scrapbook}
+          data={data}
+          photoUrl={photoUrl}
+          videoUrl={videoUrl}
+          music={music}
+        />
+      )}
+    </div>
   )
 }
 
 export function App() {
   const [route, setRoute] = useState(location.hash)
+  const [opened, setOpened] = useState(false)
+  const music = useMusic('/music/mot-doi.mp3')
+
   useEffect(() => {
     const on = () => setRoute(location.hash)
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
 
+  const handleOpenGift = (withMusic: boolean) => {
+    setOpened(true)
+    if (withMusic) void music.play()
+  }
+
   return (
     <main className="app">
-      {route === '#/sua' ? <Editor template={scrapbook} store={bookStore} />
-        : route === '#/xem' ? <MyBook />
-          : route === '#/demo' ? (
-            <>
-              <div className="bar"><a className="btn" href="#/">← Trang chủ</a></div>
-              <BookViewer template={scrapbook} data={demo} photoUrl={() => undefined} />
-            </>
-          ) : <Home />}
+      {route === '#/sua' ? (
+        <Editor template={scrapbook} store={bookStore} />
+      ) : route === '#/xem' ? (
+        <GiftBookView music={music} />
+      ) : opened ? (
+        <GiftBookView music={music} onBackCard={() => setOpened(false)} />
+      ) : (
+        <GiftCard onOpen={handleOpenGift} />
+      )}
     </main>
   )
 }

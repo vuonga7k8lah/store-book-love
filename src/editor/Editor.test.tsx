@@ -59,3 +59,12 @@ test('lần lưu xong muộn không xoá mất lỗi ảnh', async () => {
   expect(screen.getByRole('alert').textContent).toContain('Không đọc được ảnh này')
   vi.unstubAllGlobals()
 })
+
+test('khi chưa có bản nháp trên máy thì nạp sẵn dữ liệu và ảnh tĩnh của sách kỷ niệm 3 năm', async () => {
+  const store = fake()
+  const { container } = render(<Editor template={scrapbook} store={store} />)
+  const titleInput = (await screen.findByLabelText('Tiêu đề')) as HTMLInputElement
+  expect(titleInput.value).toBe('Ba năm mình bên nhau')
+  expect(container.querySelector('.preview [data-photo-id="m072"] img')?.getAttribute('src')).toContain('m072.webp')
+  expect(store.getPhoto).not.toHaveBeenCalled()
+})

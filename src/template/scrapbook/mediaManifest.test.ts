@@ -1,6 +1,6 @@
-import { existsSync, statSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { MEDIA_BY_ID, MEDIA_ITEMS, PRESET_PHOTOS, PRESET_VIDEOS } from './mediaManifest'
+
+type NodeFs = { existsSync(p: string): boolean; statSync(p: string): { size: number } }
 
 const DUPLICATES = [
   'z6301445253154_36a1f6e89e1312bfe19e9281aa2c8c66.jpg',
@@ -21,7 +21,11 @@ test('có đúng 98 media độc nhất, bỏ 4 bản trùng Zalo, gồm 13 ản
   expect(Object.keys(PRESET_PHOTOS)).toHaveLength(98)
 })
 
-test('ảnh HEIC có cờ xoay EXIF (vd IMG_0909.HEIC) được xoay đứng đúng chiều và mọi file xuất tồn tại thật trên đĩa', () => {
+test('ảnh HEIC có cờ xoay EXIF (vd IMG_0909.HEIC) được xoay đứng đúng chiều và mọi file xuất tồn tại thật trên đĩa', async () => {
+  // ponytail: avoid adding @types/node into browser tsconfig just for one filesystem test
+  const fsMod = 'node:' + 'fs'
+  const fs = (await import(/* @vite-ignore */ fsMod)) as NodeFs
+
   const regDoc = MEDIA_ITEMS.find(m => m.sourceFile === 'IMG_0909.HEIC')
   expect(regDoc).toBeDefined()
   expect(regDoc!.orientation).toBe('portrait')
@@ -29,13 +33,13 @@ test('ảnh HEIC có cờ xoay EXIF (vd IMG_0909.HEIC) được xoay đứng đ�
 
   for (const item of MEDIA_ITEMS) {
     expect(MEDIA_BY_ID[item.id]).toEqual(item)
-    const imgPath = resolve(process.cwd(), 'public', item.src.replace(/^\//, ''))
-    expect(existsSync(imgPath)).toBe(true)
-    expect(statSync(imgPath).size).toBeGreaterThan(1000)
+    const imgPath = `public/${item.src.replace(/^\//, '')}`
+    expect(fs.existsSync(imgPath)).toBe(true)
+    expect(fs.statSync(imgPath).size).toBeGreaterThan(1000)
     if (item.videoSrc) {
-      const vidPath = resolve(process.cwd(), 'public', item.videoSrc.replace(/^\//, ''))
-      expect(existsSync(vidPath)).toBe(true)
-      expect(statSync(vidPath).size).toBeGreaterThan(1000)
+      const vidPath = `public/${item.videoSrc.replace(/^\//, '')}`
+      expect(fs.existsSync(vidPath)).toBe(true)
+      expect(fs.statSync(vidPath).size).toBeGreaterThan(1000)
     }
   }
 })
