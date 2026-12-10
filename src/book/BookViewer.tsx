@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { PageFlip } from 'page-flip'
-import { visiblePages, type BookData, type PageProps, type Template } from '../template/types'
+import { visiblePages, type BookData, type PageProps, type PhotoValue, type Template } from '../template/types'
+import { Lightbox, type LightboxMedia } from './Lightbox'
+import type { MusicController } from './useMusic'
 import './viewer.css'
 
-type Props = { template: Template; data: BookData; photoUrl: PageProps['photoUrl'] }
+type Props = {
+  template: Template
+  data: BookData
+  photoUrl: PageProps['photoUrl']
+  videoUrl?: PageProps['videoUrl']
+  music?: MusicController
+}
 
 function useViewport() {
   const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight })
@@ -25,11 +33,14 @@ function stopLoop(book: PageFlip) {
   }
 }
 
-export function BookViewer({ template, data, photoUrl }: Props) {
+export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props) {
   const pages = visiblePages(template, data)
   const host = useRef<HTMLDivElement>(null)
   const flip = useRef<PageFlip | null>(null)
   const index = useRef(0)
+  const [pageIdx, setPageIdx] = useState(0)
+  const downRef = useRef<{ x: number; y: number; t: number } | null>(null)
+  const [zoom, setZoom] = useState<{ items: LightboxMedia[]; index: number; pageTitle: string } | null>(null)
   const { w, h } = useViewport()
 
   // page-flip tự di chuyển DOM, nên trang do mình tạo và React render vào qua portal.
@@ -40,19 +51,32 @@ export function BookViewer({ template, data, photoUrl }: Props) {
     return el
   }), [ids])
 
-  const landscape = w > h
-  const pageW = Math.floor(Math.min((w - 24) / (landscape ? 2 : 1), (h - 160) * 0.75))
+  const hasChapters = Boolean(template.chapters?.length)
+  const chromeH = hasChapters ? 196 : 150
+  const landscape = w > h && w >= 720
+  const pageW = Math.max(220, Math.floor(Math.min((w - 24) / (landscape ? 2 : 1), (h - chromeH) * 0.75)))
   const pageH = Math.floor(pageW / 0.75)
 
   useEffect(() => {
     const root = document.createElement('div')
     host.current!.appendChild(root)
     const book = new PageFlip(root, {
-      width: pageW, height: pageH, size: 'fixed', showCover: true, usePortrait: true,
-      maxShadowOpacity: 0.4, mobileScrollSupport: false, startPage: index.current,
+      width: pageW,
+      height: pageH,
+      size: 'fixed',
+      showCover: true,
+      usePortrait: true,
+      maxShadowOpacity: 0.4,
+      mobileScrollSupport: false,
+      disableFlipByClick: true,
+      startPage: index.current,
     })
     book.loadFromHTML(nodes)
-    book.on('flip', e => { index.current = e.data as number })
+    book.on('flip', e => {
+      const next = Number(e.data) || 0
+      index.current = next
+      setPageIdx(next)
+    })
     flip.current = book
     return () => {
       stopLoop(book)
@@ -61,17 +85,158 @@ export function BookViewer({ template, data, photoUrl }: Props) {
     }
   }, [nodes, pageW, pageH])
 
+  const chapterStarts = useMemo(() => {
+    if (!template.chapters) return []
+    return template.chapters
+      .map(ch => ({ ...ch, startIndex: pages.findIndex(p => p.chapterId === ch.id) }))
+      .filter(ch => ch.startIndex >= 0)
+  }, [template.chapters, pages])
+
+  const activeChapterId = pages[pageIdx]?.chapterId ?? chapterStarts[0]?.id
+
+  const jumpToPage = (target: number) => {
+    const clamped = Math.max(0, Math.min(pages.length - 1, target))
+    index.current = clamped
+    setPageIdx(clamped)
+    flip.current?.turnToPage(clamped)
+  }
+
+  const openSlotLightbox = (slotId: string) => {
+    const ownerPage = pages.find(pg => pg.slots.some(s => s.id === slotId))
+    if (!ownerPage) return
+    const items: LightboxMedia[] = []
+    for (const s of ownerPage.slots) {
+      if (s.kind !== 'photo') continue
+      const pv = data.values[s.id] as PhotoValue | undefined
+      const src = pv && photoUrl(pv.photoId)
+      if (!pv || !src) continue
+      items.push({
+        slotId: s.id,
+        photoId: pv.photoId,
+        src,
+        videoSrc: videoUrl?.(pv.photoId),
+        label: s.label,
+      })
+    }
+    const clickedIdx = items.findIndex(it => it.slotId === slotId)
+    if (clickedIdx >= 0) {
+      setZoom({ items, index: clickedIdx, pageTitle: ownerPage.title })
+    }
+  }
+
   return (
     <div className="viewer">
-      <div ref={host} style={{ width: pageW * (landscape ? 2 : 1), height: pageH }} />
+      {chapterStarts.length > 0 && (
+        <nav className="chapter-bar" aria-label="Mục lục chương">
+          {chapterStarts.map(ch => {
+            const active = ch.id === activeChapterId
+            return (
+              <button
+                key={ch.id}
+                type="button"
+                className={`chapter-pill${active ? ' active' : ''}`}
+                aria-current={active ? 'step' : undefined}
+                onClick={() => jumpToPage(ch.startIndex)}
+              >
+                {ch.label}
+              </button>
+            )
+          })}
+        </nav>
+      )}
+
+      <div
+        ref={host}
+        className="book-stage"
+        style={{ width: pageW * (landscape ? 2 : 1), height: pageH }}
+      />
+
       <div className="viewer-nav">
-        <button onClick={() => flip.current?.flipPrev()} aria-label="Trang trước">‹</button>
-        <button onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()}>Toàn màn hình</button>
-        <button onClick={() => flip.current?.flipNext()} aria-label="Trang sau">›</button>
+        <button type="button" onClick={() => flip.current?.flipPrev()} aria-label="Trang trước">‹</button>
+        <span className="page-counter" aria-live="polite">{pageIdx + 1} / {pages.length}</span>
+        {music && (
+          <button
+            type="button"
+            className={`music-btn${music.playing ? ' on' : ''}`}
+            aria-label="Nhạc Một Đời"
+            aria-pressed={music.playing}
+            onClick={music.toggle}
+          >
+            {music.playing ? '♪ Một Đời (Đang phát)' : '♪ Nhạc Một Đời'}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()}
+        >
+          Toàn màn hình
+        </button>
+        <button type="button" onClick={() => flip.current?.flipNext()} aria-label="Trang sau">›</button>
       </div>
+
+      {music?.notice && (
+        <div className="music-notice" role="status">
+          <span>{music.notice}</span>
+          <label className="btn music-pick">
+            Chọn file .mp3
+            <input
+              type="file"
+              accept="audio/*"
+              hidden
+              onChange={e => {
+                const f = e.target.files?.[0]
+                e.target.value = ''
+                if (f) void music.pickLocalFile(f)
+              }}
+            />
+          </label>
+          <button type="button" className="music-dismiss" onClick={music.clearNotice} aria-label="Đóng thông báo nhạc">✕</button>
+        </div>
+      )}
+
       {pages.map((p, i) => createPortal(
-        <div className="page-box"><p.Component values={data.values} photoUrl={photoUrl} /></div>, nodes[i], p.id,
+        <div
+          className="page-box"
+          onPointerDownCapture={e => {
+            downRef.current = { x: e.clientX, y: e.clientY, t: performance.now() }
+          }}
+          onPointerUpCapture={e => {
+            const d = downRef.current
+            downRef.current = null
+            if (!d) return
+            const target = e.target as Element | null
+            if (target?.closest('button, a')) return
+            const dist = Math.hypot(e.clientX - d.x, e.clientY - d.y)
+            const dt = performance.now() - d.t
+            if (dist < 8 && dt < 300) {
+              const slotEl = target?.closest('[data-slot-id]')
+              const slotId = slotEl?.getAttribute('data-slot-id')
+              if (slotId && slotEl?.getAttribute('data-photo-id')) {
+                openSlotLightbox(slotId)
+              }
+            }
+          }}
+        >
+          <p.Component
+            values={data.values}
+            photoUrl={photoUrl}
+            videoUrl={videoUrl}
+            music={music ? { playing: music.playing, toggle: music.toggle } : undefined}
+          />
+        </div>,
+        nodes[i],
+        p.id,
       ))}
+
+      {zoom && (
+        <Lightbox
+          items={zoom.items}
+          index={zoom.index}
+          pageTitle={zoom.pageTitle}
+          onIndex={next => setZoom(z => (z ? { ...z, index: next } : null))}
+          onClose={() => setZoom(null)}
+        />
+      )}
     </div>
   )
 }

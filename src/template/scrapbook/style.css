@@ -94,6 +94,7 @@
 .vinyl-btn { align-self: center; width: 88%; aspect-ratio: 1; flex-shrink: 0; border-radius: 50%; border: 0; padding: 0;
   display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
   background: repeating-radial-gradient(#121010 0 1cqw, #2a2423 1cqw 1.25cqw); box-shadow: 0 1.2cqw 3cqw rgba(0,0,0,.35); }
+.vinyl-btn > * { pointer-events: none; }
 .vinyl-btn.spinning { animation: vinyl-spin 9s linear infinite; }
 .vinyl-note { font-size: 2.4cqw; text-align: center; opacity: .9; }
 @keyframes vinyl-spin { to { transform: rotate(360deg); } }

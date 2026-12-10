@@ -5,6 +5,8 @@ declare module 'page-flip' {
     on(event: 'flip', cb: (e: { data: unknown }) => void): void
     flipNext(): void
     flipPrev(): void
+    turnToPage(page: number): void
+    getCurrentPageIndex(): number
     destroy(): void
     getRender(): { render: (time: number) => void }
   }
