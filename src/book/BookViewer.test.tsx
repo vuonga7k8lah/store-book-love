@@ -93,3 +93,61 @@ test('bấm nút nhạc khi thiếu file mp3 không văng lỗi và hiện hư�
   expect(musicBtn.getAttribute('aria-pressed')).toBe('false')
   playSpy.mockRestore()
 })
+
+test('chạm ảnh ở sát góc phải trang mở Lightbox nhưng không làm StPageFlip tự lật sang trang sau', async () => {
+  const prevW = window.innerWidth
+  const prevH = window.innerHeight
+  window.innerWidth = 390
+  window.innerHeight = 844
+  let queue: FrameRequestCallback[] = []
+  let nowMs = 0
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => queue.push(cb))
+  const wSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(366)
+  const hSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(488)
+
+  const { container } = render(<ViewerWithMusic />)
+  const stfBlock = container.querySelector('.stf__block')!
+  const rightCoverPhoto = container.querySelector('[data-slot-id="bia_anh2"]')!
+
+  fireEvent.mouseDown(stfBlock, { clientX: 360, clientY: 10 })
+  fireEvent.pointerDown(rightCoverPhoto, { clientX: 360, clientY: 10 })
+  fireEvent.pointerUp(rightCoverPhoto, { clientX: 360, clientY: 10 })
+  fireEvent.mouseUp(window, { clientX: 360, clientY: 10 })
+
+  await act(async () => {
+    for (let step = 0; step < 30; step++) {
+      nowMs += 100
+      const batch = queue
+      queue = []
+      for (const cb of batch) cb(nowMs)
+    }
+  })
+
+  expect(screen.getByRole('dialog')).toBeTruthy()
+  expect(container.querySelector('.page-counter')?.textContent).toBe('1 / 30')
+
+  wSpy.mockRestore()
+  hSpy.mockRestore()
+  window.innerWidth = prevW
+  window.innerHeight = prevH
+  vi.unstubAllGlobals()
+})
+
+test('ở màn hình ngang 2 trang, bấm chương Vi vu giữ trạng thái active đúng chương Vi vu', () => {
+  const prevW = window.innerWidth
+  const prevH = window.innerHeight
+  window.innerWidth = 1440
+  window.innerHeight = 900
+  const wSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1100)
+  const hSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(720)
+
+  render(<ViewerWithMusic />)
+  const vivuBtn = screen.getByRole('button', { name: 'Vi vu' })
+  fireEvent.click(vivuBtn)
+  expect(vivuBtn.getAttribute('aria-current')).toBe('step')
+
+  wSpy.mockRestore()
+  hSpy.mockRestore()
+  window.innerWidth = prevW
+  window.innerHeight = prevH
+})

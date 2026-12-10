@@ -3,7 +3,7 @@ import { BookViewer } from './book/BookViewer'
 import { useMusic, type MusicController } from './book/useMusic'
 import { Editor } from './editor/Editor'
 import { bookStore } from './store/bookStore'
-import { useBook } from './store/useBook'
+import { SAVE_ERROR, useBook } from './store/useBook'
 import { scrapbook } from './template/scrapbook'
 import './app.css'
 
@@ -50,7 +50,7 @@ function GiftBookView({ music, onBackCard }: { music: MusicController; onBackCar
         <span className="couple-badge">Hùng Vương ♥ Phạm Hạnh</span>
         <a className="btn subtle-btn" href="#/sua">✎ Sửa sách</a>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && error !== SAVE_ERROR && <p role="alert">{error}</p>}
       {data && (
         <BookViewer
           template={scrapbook}
@@ -70,7 +70,10 @@ export function App() {
   const music = useMusic('/music/mot-doi.mp3')
 
   useEffect(() => {
-    const on = () => setRoute(location.hash)
+    const on = () => {
+      setRoute(location.hash)
+      if (location.hash === '' || location.hash === '#/') setOpened(false)
+    }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])

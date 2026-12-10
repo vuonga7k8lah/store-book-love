@@ -39,3 +39,33 @@ test('bấm Mở không bật nhạc sẽ mở thẳng vào sách mà không ph�
   expect(await screen.findByRole('navigation', { name: 'Mục lục chương' })).toBeTruthy()
   playSpy.mockRestore()
 })
+
+test('mở sách rồi sang #/sua và quay lại #/ sẽ hiển thị lại tấm thiệp mở quà', async () => {
+  render(<App />)
+  await act(async () => {
+    fireEvent.click(await screen.findByRole('button', { name: /Mở không bật nhạc/i }))
+  })
+  expect(await screen.findByRole('navigation', { name: 'Mục lục chương' })).toBeTruthy()
+
+  await act(async () => {
+    location.hash = '#/sua'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  expect(await screen.findByLabelText('Tiêu đề')).toBeTruthy()
+
+  await act(async () => {
+    location.hash = '#/'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  expect(await screen.findByRole('button', { name: /Mở sách & bật nhạc/i })).toBeTruthy()
+})
+
+test('khi IndexedDB bị chặn ở trình duyệt riêng tư, người xem sách vẫn đọc bình thường không hiện lỗi lưu nháp', async () => {
+  const loadSpy = vi.spyOn(bookStore, 'load').mockRejectedValue(new Error('SecurityError'))
+  location.hash = '#/xem'
+  render(<App />)
+
+  expect(await screen.findByRole('navigation', { name: 'Mục lục chương' })).toBeTruthy()
+  expect(screen.queryByRole('alert')).toBeNull()
+  loadSpy.mockRestore()
+})

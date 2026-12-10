@@ -14,6 +14,12 @@ type Props = {
   music?: MusicController
 }
 
+type RawPageFlip = PageFlip & {
+  isUserTouch: boolean
+  isUserMove: boolean
+  userStop: (pos: unknown, isSwipe?: boolean) => void
+}
+
 function useViewport() {
   const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight })
   useEffect(() => {
@@ -39,7 +45,9 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
   const flip = useRef<PageFlip | null>(null)
   const index = useRef(0)
   const [pageIdx, setPageIdx] = useState(0)
+  const [preferredChapter, setPreferredChapter] = useState<string | null>(null)
   const downRef = useRef<{ x: number; y: number; t: number } | null>(null)
+  const suppressTapFlip = useRef(false)
   const [zoom, setZoom] = useState<{ items: LightboxMedia[]; index: number; pageTitle: string } | null>(null)
   const { w, h } = useViewport()
 
@@ -71,6 +79,18 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
       disableFlipByClick: true,
       startPage: index.current,
     })
+
+    const rawBook = book as RawPageFlip
+    const origUserStop = rawBook.userStop.bind(rawBook)
+    rawBook.userStop = (pos, isSwipe) => {
+      if (suppressTapFlip.current && !rawBook.isUserMove) {
+        suppressTapFlip.current = false
+        rawBook.isUserTouch = false
+        return
+      }
+      origUserStop(pos, isSwipe)
+    }
+
     book.loadFromHTML(nodes)
     book.on('flip', e => {
       const next = Number(e.data) || 0
@@ -92,10 +112,29 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
       .filter(ch => ch.startIndex >= 0)
   }, [template.chapters, pages])
 
-  const activeChapterId = pages[pageIdx]?.chapterId ?? chapterStarts[0]?.id
+  const visibleIndices = useMemo(() => {
+    if (landscape && pageIdx > 0 && pageIdx < pages.length - 1) {
+      const left = pageIdx % 2 === 1 ? pageIdx : pageIdx - 1
+      const right = Math.min(pages.length - 1, left + 1)
+      return left === right ? [left] : [left, right]
+    }
+    return [pageIdx]
+  }, [landscape, pageIdx, pages.length])
 
-  const jumpToPage = (target: number) => {
+  const visibleChapters = visibleIndices.map(idx => pages[idx]?.chapterId).filter(Boolean) as string[]
+  const activeChapterId =
+    (preferredChapter && visibleChapters.includes(preferredChapter) ? preferredChapter : undefined)
+    ?? visibleChapters.at(-1)
+    ?? chapterStarts[0]?.id
+
+  const counterLabel =
+    visibleIndices.length === 2
+      ? `${visibleIndices[0] + 1}–${visibleIndices[1] + 1} / ${pages.length}`
+      : `${pageIdx + 1} / ${pages.length}`
+
+  const jumpToChapter = (chapterId: string, target: number) => {
     const clamped = Math.max(0, Math.min(pages.length - 1, target))
+    setPreferredChapter(chapterId)
     index.current = clamped
     setPageIdx(clamped)
     flip.current?.turnToPage(clamped)
@@ -136,7 +175,7 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
                 type="button"
                 className={`chapter-pill${active ? ' active' : ''}`}
                 aria-current={active ? 'step' : undefined}
-                onClick={() => jumpToPage(ch.startIndex)}
+                onClick={() => jumpToChapter(ch.id, ch.startIndex)}
               >
                 {ch.label}
               </button>
@@ -152,8 +191,8 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
       />
 
       <div className="viewer-nav">
-        <button type="button" onClick={() => flip.current?.flipPrev()} aria-label="Trang trước">‹</button>
-        <span className="page-counter" aria-live="polite">{pageIdx + 1} / {pages.length}</span>
+        <button type="button" onClick={() => { setPreferredChapter(null); flip.current?.flipPrev() }} aria-label="Trang trước">‹</button>
+        <span className="page-counter" aria-live="polite">{counterLabel}</span>
         {music && (
           <button
             type="button"
@@ -171,7 +210,7 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
         >
           Toàn màn hình
         </button>
-        <button type="button" onClick={() => flip.current?.flipNext()} aria-label="Trang sau">›</button>
+        <button type="button" onClick={() => { setPreferredChapter(null); flip.current?.flipNext() }} aria-label="Trang sau">›</button>
       </div>
 
       {music?.notice && (
@@ -212,6 +251,9 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
               const slotEl = target?.closest('[data-slot-id]')
               const slotId = slotEl?.getAttribute('data-slot-id')
               if (slotId && slotEl?.getAttribute('data-photo-id')) {
+                suppressTapFlip.current = true
+                if (flip.current) (flip.current as RawPageFlip).isUserTouch = false
+                setTimeout(() => { suppressTapFlip.current = false }, 350)
                 openSlotLightbox(slotId)
               }
             }

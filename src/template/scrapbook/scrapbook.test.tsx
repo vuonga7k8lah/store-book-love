@@ -75,3 +75,29 @@ test('mọi trang render được khi chưa có ảnh và với chữ dài tối
   for (const s of slots) if (s.kind === 'text') d.values[s.id] = 'ễ'.repeat(s.max)
   for (const p of scrapbook.pages) render(<p.Component values={d.values} photoUrl={() => undefined} />)
 })
+
+test('photobooth dùng lưới 2x2 và các trang 3 ảnh dùng khung trio cân đối không cắt mặt', () => {
+  const d = initialBook(scrapbook)
+  const renderPage = (id: string) => {
+    const p = scrapbook.pages.find(pg => pg.id === id)!
+    return render(<p.Component values={d.values} photoUrl={pid => `/media/photos/${pid}.webp`} />).container
+  }
+  const pb = renderPage('photobooth')
+  expect(pb.querySelector('.grid2.grow')).toBeTruthy()
+  expect(pb.querySelector('.booth-grid')).toBeNull()
+
+  for (const id of ['phim1', 'phim2', 'phaohoa']) {
+    const c = renderPage(id)
+    expect(c.querySelector('.trio-strip')).toBeTruthy()
+    expect(c.querySelector('.grid3-cols.grow')).toBeNull()
+  }
+})
+
+test('trang 20 điều thương vợ dùng CSS Grid 2 cột thay vì multi-column tránh tràn mất mục 19-20', async () => {
+  const fsMod = 'node:' + 'fs'
+  const fs = (await import(/* @vite-ignore */ fsMod)) as { readFileSync(p: string, enc: string): string }
+  const css = fs.readFileSync('src/template/scrapbook/style.css', 'utf-8')
+  const thingsRule = css.split('.things')[1]?.split('}')[0] ?? ''
+  expect(thingsRule).toContain('display: grid')
+  expect(thingsRule).not.toContain('columns: 2')
+})

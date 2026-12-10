@@ -118,7 +118,7 @@ export const pages: PageDef[] = [
     Component: p => (
       <div className="pg cream col">
         <T p={p} id="pb_tieude" className="script lg center-text" />
-        <div className="booth-grid">
+        <div className="grid2 grow">
           {[1, 2, 3, 4].map(i => <Photo key={i} p={p} id={`pb_anh${i}`} className="framed" />)}
         </div>
         <T p={p} id="pb_chu" className="body italic" />
@@ -196,9 +196,9 @@ export const pages: PageDef[] = [
       text('phim1_chu', 'Dòng cuối', 'Đi tới đâu cũng nhớ chụp chung một tấm hình nắm tay nhau.', 120),
     ],
     Component: p => (
-      <div className="pg black col">
+      <div className="pg black col spread-between">
         <T p={p} id="phim1_tieude" className="script lg center-text" />
-        <div className="film-strip grid3-cols">
+        <div className="film-strip trio-strip">
           {[1, 2, 3].map(i => <Photo key={i} p={p} id={`phim1_anh${i}`} />)}
         </div>
         <T p={p} id="phim1_chu" className="small center-text" />
@@ -215,9 +215,9 @@ export const pages: PageDef[] = [
       text('phim2_chu', 'Dòng cuối', 'Đội mũ bảo hiểm, tựa vai nhau đi qua bao mùa nắng gió Hà Nội.', 120),
     ],
     Component: p => (
-      <div className="pg cream col">
+      <div className="pg cream col spread-between">
         <T p={p} id="phim2_tieude" className="serif" />
-        <div className="grid3-cols grow">
+        <div className="trio-strip">
           {[1, 2, 3].map(i => <Photo key={i} p={p} id={`phim2_anh${i}`} className="polaroid" />)}
         </div>
         <T p={p} id="phim2_chu" className="body italic" />
@@ -290,9 +290,9 @@ export const pages: PageDef[] = [
       text('ph_chu', 'Lời nhắn', 'Khoảnh khắc hai bàn tay ghép thành trái tim dưới pháo hoa đêm giao mùa — chồng vẫn nhớ mãi.', 160, true),
     ],
     Component: p => (
-      <div className="pg black col">
+      <div className="pg black col spread-between">
         <T p={p} id="ph_tieude" className="script lg center-text" />
-        <div className="grid3-cols grow">
+        <div className="trio-strip">
           {[1, 2, 3].map(i => <Photo key={i} p={p} id={`ph_anh${i}`} className="framed" />)}
         </div>
         <T p={p} id="ph_chu" className="small center-text" />
@@ -677,7 +677,7 @@ export const pages: PageDef[] = [
     Component: p => (
       <div className="pg paper col">
         <T p={p} id="yeu_tieude" className="script lg center-text" />
-        <div className="grid2 wide-hero">
+        <div className="grid2 compact-hero">
           <Photo p={p} id="yeu_anh1" className="framed" />
           <Photo p={p} id="yeu_anh2" className="framed" />
         </div>
