@@ -70,9 +70,9 @@ export const pages: PageDef[] = [
     ],
     Component: p => (
       <div className="pg red center">
-        <div className="gold-tag">Kỷ niệm 3 năm yêu nhau</div>
+        <div className="gold-tag foil-shimmer">Kỷ niệm 3 năm yêu nhau</div>
         <T p={p} id="bia_tieude" className="script xl" />
-        <div className="cover-pair">
+        <div className="duo-portraits">
           <Photo p={p} id="bia_anh1" className="cover-photo framed" />
           <Photo p={p} id="bia_anh2" className="cover-photo framed" />
         </div>
@@ -93,15 +93,17 @@ export const pages: PageDef[] = [
       ...photos('batdau_anh', 2),
     ],
     Component: p => (
-      <div className="pg brown split-num">
-        <T p={p} id="batdau_so" className="bignum" />
-        <div className="side">
-          <T p={p} id="batdau_tieude" className="script lg" />
-          <T p={p} id="batdau_chu" className="body" />
-          <div className="grid2 grow">
-            <Photo p={p} id="batdau_anh1" className="framed" />
-            <Photo p={p} id="batdau_anh2" className="framed" />
+      <div className="pg brown col spread-between">
+        <div className="batdau-top">
+          <div className="batdau-head">
+            <T p={p} id="batdau_so" className="num-badge" />
+            <T p={p} id="batdau_tieude" className="script lg" />
           </div>
+          <T p={p} id="batdau_chu" className="body" />
+        </div>
+        <div className="duo-portraits">
+          <Photo p={p} id="batdau_anh1" className="polaroid washi tilt-l" />
+          <Photo p={p} id="batdau_anh2" className="polaroid washi tilt-r" />
         </div>
       </div>
     ),
@@ -135,7 +137,7 @@ export const pages: PageDef[] = [
           </div>
         </div>
         <T p={p} id="lich_tieude" className="script lg center-text" />
-        <div className="grid2 grow">
+        <div className="duo-portraits compact-duo">
           <Photo p={p} id="lich_anh1" className="polaroid washi tilt-l" />
           <Photo p={p} id="lich_anh2" className="polaroid washi tilt-r" />
         </div>
@@ -153,9 +155,9 @@ export const pages: PageDef[] = [
       ...photos('pb_anh', 4),
     ],
     Component: p => (
-      <div className="pg cream col">
+      <div className="pg cream col spread-between">
         <T p={p} id="pb_tieude" className="script lg center-text" />
-        <div className="grid2 grow">
+        <div className="quad-portraits">
           {[1, 2, 3, 4].map(i => <Photo key={i} p={p} id={`pb_anh${i}`} className="framed" />)}
         </div>
         <T p={p} id="pb_chu" className="body italic" />
@@ -172,9 +174,9 @@ export const pages: PageDef[] = [
       ...photos('hoa_anh', 4),
     ],
     Component: p => (
-      <div className="pg pink dots col">
+      <div className="pg pink dots col spread-between">
         <T p={p} id="hoa_tieude" className="script lg center-text" />
-        <div className="grid2 grow">
+        <div className="quad-portraits">
           {[1, 2, 3, 4].map(i => <Photo key={i} p={p} id={`hoa_anh${i}`} className="polaroid" />)}
         </div>
         <T p={p} id="hoa_chu" className="body center-text" />
@@ -192,11 +194,11 @@ export const pages: PageDef[] = [
       text('quan_chu', 'Chú thích', 'Cùng làm khung ảnh nhỏ, đọc sách ở quán cà phê, ăn bữa đồ nướng rồi ghé siêu thị — ở đâu có vk cũng thấy ấm lòng.', 180, true),
     ],
     Component: p => (
-      <div className="pg paper col">
+      <div className="pg paper col spread-between">
         <T p={p} id="quan_tieude" className="serif" />
-        <Photo p={p} id="quan_ngang" className="wide-hero framed" />
-        <div className="grid3-cols tall-row">
-          {[1, 2, 3].map(i => <Photo key={i} p={p} id={`quan_anh${i}`} />)}
+        <Photo p={p} id="quan_ngang" className="hero-landscape framed" />
+        <div className="trio-strip">
+          {[1, 2, 3].map(i => <Photo key={i} p={p} id={`quan_anh${i}`} className="framed" />)}
         </div>
         <T p={p} id="quan_chu" className="tiny italic" />
       </div>
@@ -212,9 +214,9 @@ export const pages: PageDef[] = [
       ...photos('love_anh', 3),
     ],
     Component: p => (
-      <div className="pg red dots col">
+      <div className="pg red dots col spread-between">
         <T p={p} id="love_tieude" className="script xl center-text" />
-        <div className="grid2 grow">
+        <div className="quad-portraits">
           <Photo p={p} id="love_anh1" className="framed" />
           <div className="block paper center"><T p={p} id="love_cau" className="body italic" /></div>
           <Photo p={p} id="love_anh2" className="framed" />
@@ -244,10 +246,12 @@ export const pages: PageDef[] = [
           </div>
           <div className="chat-feed">
             <div className="bubble left"><T p={p} id="chat_msg1" className="tiny" /></div>
-            <div className="chat-sticker right"><Photo p={p} id="chat_anh1" className="sticker-ph" /></div>
             <div className="bubble right"><T p={p} id="chat_msg2" className="tiny" /></div>
+            <div className="duo-portraits chat-photos">
+              <Photo p={p} id="chat_anh1" className="sticker-ph tilt-l" />
+              <Photo p={p} id="chat_anh2" className="sticker-ph tilt-r" />
+            </div>
             <div className="bubble left"><T p={p} id="chat_msg3" className="tiny" /></div>
-            <div className="chat-sticker left"><Photo p={p} id="chat_anh2" className="sticker-ph" /></div>
             <div className="bubble right"><T p={p} id="chat_msg4" className="tiny" /></div>
           </div>
         </div>
@@ -323,7 +327,7 @@ export const pages: PageDef[] = [
           <div className="bp-tear" aria-hidden="true" />
           <div className="bp-barcode" aria-hidden="true">║▌║█║▌│║▌█║ ♥ 17122023 ♥ ║▌│█║▌║</div>
         </div>
-        <div className="grid2 grow">
+        <div className="duo-portraits compact-duo">
           <Photo p={p} id="ve_anh1" className="polaroid washi tilt-l" />
           <Photo p={p} id="ve_anh2" className="polaroid washi tilt-r" />
         </div>
@@ -341,9 +345,9 @@ export const pages: PageDef[] = [
       ...photos('may_anh', 4),
     ],
     Component: p => (
-      <div className="pg brown col">
+      <div className="pg brown col spread-between">
         <T p={p} id="may_tieude" className="script lg center-text" />
-        <div className="grid2 grow">
+        <div className="quad-portraits">
           {[1, 2, 3, 4].map(i => <Photo key={i} p={p} id={`may_anh${i}`} className="framed" />)}
         </div>
         <T p={p} id="may_chu" className="tiny center-text" />
@@ -377,9 +381,9 @@ export const pages: PageDef[] = [
       text('bien_chu', 'Chú thích', 'Mặc áo đôi đón gió biển, rồi lạc vào thế giới sứa lung linh như cổ tích.', 150),
     ],
     Component: p => (
-      <div className="pg cream col">
+      <div className="pg cream col spread-between">
         <T p={p} id="bien_tieude" className="serif" />
-        <div className="grid2 grow">
+        <div className="quad-portraits">
           {[1, 2, 3, 4].map(i => <Photo key={i} p={p} id={`bien_anh${i}`} className="framed" />)}
         </div>
         <T p={p} id="bien_chu" className="tiny italic" />
@@ -414,16 +418,16 @@ export const pages: PageDef[] = [
       ...photos('tem_anh', 3),
     ],
     Component: p => (
-      <div className="pg red two wide-left">
-        <div className="col">
+      <div className="pg red col">
+        <div className="tem-grid">
           <div className="stamp">
             <T p={p} id="tem_chu" className="script md center-text" />
             <Photo p={p} id="tem_anh1" className="grow" />
           </div>
-        </div>
-        <div className="stack2">
-          <Photo p={p} id="tem_anh2" className="framed" />
-          <Photo p={p} id="tem_anh3" className="framed" />
+          <div className="stack2">
+            <Photo p={p} id="tem_anh2" className="framed" />
+            <Photo p={p} id="tem_anh3" className="framed" />
+          </div>
         </div>
       </div>
     ),
@@ -438,10 +442,10 @@ export const pages: PageDef[] = [
       ...photos('lehoi_anh', 2),
     ],
     Component: p => (
-      <div className="pg pink col">
+      <div className="pg pink col spread-between">
         <T p={p} id="lehoi_tieude" className="script lg center-text" />
-        <Photo p={p} id="lehoi_ngang" className="wide-hero framed" />
-        <div className="grid2 tall-row">
+        <Photo p={p} id="lehoi_ngang" className="hero-landscape framed" />
+        <div className="duo-portraits compact-duo">
           <Photo p={p} id="lehoi_anh1" className="framed" />
           <Photo p={p} id="lehoi_anh2" className="framed" />
         </div>
@@ -458,11 +462,11 @@ export const pages: PageDef[] = [
       text('dem_chu', 'Chú thích', 'Thành phố lên đèn là lúc hai đứa lại rủ nhau dạo hết những con đường quen.', 140),
     ],
     Component: p => (
-      <div className="pg brown col">
+      <div className="pg brown col spread-between">
         <T p={p} id="dem_tieude" className="serif" />
-        <div className="grid2 grow">
-          <Photo p={p} id="dem_anh1" className="framed" />
-          <Photo p={p} id="dem_anh2" className="framed" />
+        <div className="duo-portraits">
+          <Photo p={p} id="dem_anh1" className="polaroid washi tilt-l" />
+          <Photo p={p} id="dem_anh2" className="polaroid washi tilt-r" />
         </div>
         <T p={p} id="dem_chu" className="body italic" />
       </div>
@@ -508,10 +512,10 @@ export const pages: PageDef[] = [
       text('chaysom_chu', 'Lời nhắn', 'Từ những buổi dậy sớm chạy ven hồ tới chiếc áo BIB xếp ngay ngắn — vợ chồng mình luôn tiếp sức cho nhau.', 170, true),
     ],
     Component: p => (
-      <div className="pg paper col">
+      <div className="pg paper col spread-between">
         <div className="label">OUR RUNNING MILES</div>
         <T p={p} id="chaysom_tieude" className="script md center-text" />
-        <div className="grid2 grow">
+        <div className="quad-portraits">
           {[1, 2, 3, 4].map(i => <Photo key={i} p={p} id={`chaysom_anh${i}`} className="framed" />)}
         </div>
         <T p={p} id="chaysom_chu" className="tiny center-text" />
@@ -528,10 +532,10 @@ export const pages: PageDef[] = [
       photo('chaydem_doc', 'Ảnh dọc giữa đoàn chạy'),
     ],
     Component: p => (
-      <div className="pg black col">
+      <div className="pg black col spread-between">
         <T p={p} id="chaydem_tieude" className="script lg center-text" />
-        <Photo p={p} id="chaydem_ngang1" className="wide-hero framed" />
-        <div className="two tall-row">
+        <Photo p={p} id="chaydem_ngang1" className="hero-landscape framed" />
+        <div className="chaydem-mix">
           <div className="stack2">
             <Photo p={p} id="chaydem_ngang2" className="framed" />
             <Photo p={p} id="chaydem_ngang3" className="framed" />
@@ -550,9 +554,9 @@ export const pages: PageDef[] = [
       ...photos('dich_anh', 4),
     ],
     Component: p => (
-      <div className="pg red dots col">
+      <div className="pg red dots col spread-between">
         <T p={p} id="dich_tieude" className="script lg center-text" />
-        <div className="grid2 grow">
+        <div className="quad-portraits">
           {[1, 2, 3, 4].map(i => <Photo key={i} p={p} id={`dich_anh${i}`} className="framed" />)}
         </div>
       </div>
@@ -568,10 +572,10 @@ export const pages: PageDef[] = [
       ...photos('buc_anh', 3),
     ],
     Component: p => (
-      <div className="pg cream col">
+      <div className="pg cream col spread-between">
         <T p={p} id="buc_tieude" className="serif" />
-        <Photo p={p} id="buc_ngang" className="wide-hero framed" />
-        <div className="grid3-cols tall-row">
+        <Photo p={p} id="buc_ngang" className="hero-landscape framed" />
+        <div className="trio-strip">
           {[1, 2, 3].map(i => <Photo key={i} p={p} id={`buc_anh${i}`} className="framed" />)}
         </div>
       </div>
@@ -593,9 +597,9 @@ export const pages: PageDef[] = [
     ],
     Component: p => (
       <div className="pg paper two">
-        <div className="col">
+        <div className="col road-left">
           <div className="year"><T p={p} id="nam_so" className="bignum dark" /><span className="serif">NĂM</span></div>
-          {[1, 2].map(i => <Photo key={i} p={p} id={`nam_anh${i}`} className="grow framed" />)}
+          {[1, 2].map(i => <Photo key={i} p={p} id={`nam_anh${i}`} className="road-photo framed" />)}
         </div>
         <div className="col">
           <div className="script md center-text">Hành trình yêu</div>
@@ -628,9 +632,9 @@ export const pages: PageDef[] = [
       text('cauhon_chu', 'Lời nhắn', 'Dưới ánh đèn ấm áp em gật đầu đồng ý, rồi hai đứa tự hào cầm trên tay tờ Giấy chứng nhận kết hôn.', 170, true),
     ],
     Component: p => (
-      <div className="pg brown col">
+      <div className="pg brown col spread-between">
         <T p={p} id="cauhon_tieude" className="script md center-text" />
-        <div className="grid2 grow">
+        <div className="quad-portraits">
           {[1, 2, 3, 4].map(i => <Photo key={i} p={p} id={`cauhon_anh${i}`} className="framed" />)}
         </div>
         <T p={p} id="cauhon_chu" className="tiny center-text" />
@@ -648,11 +652,11 @@ export const pages: PageDef[] = [
       ...photos('damngo_doc', 2, 'Ảnh dọc ngày lễ'),
     ],
     Component: p => (
-      <div className="pg cream col">
+      <div className="pg cream col spread-between">
         <div className="tx mono center-text">Dạm ngõ {day(p, 'damngo_ngay')}</div>
         <T p={p} id="damngo_tieude" className="script lg center-text" />
-        <Photo p={p} id="damngo_ngang" className="wide-hero framed" />
-        <div className="grid2 tall-row">
+        <Photo p={p} id="damngo_ngang" className="hero-landscape framed" />
+        <div className="duo-portraits compact-duo">
           <Photo p={p} id="damngo_doc1" className="framed" />
           <Photo p={p} id="damngo_doc2" className="framed" />
         </div>
@@ -669,9 +673,9 @@ export const pages: PageDef[] = [
       ...photos('anhoi_ngang', 4, 'Ảnh ngang lễ ăn hỏi'),
     ],
     Component: p => (
-      <div className="pg red col">
+      <div className="pg red col spread-between">
         <T p={p} id="anhoi_tieude" className="script lg center-text" />
-        <div className="grid2 grow">
+        <div className="quad-landscapes">
           {[1, 2, 3, 4].map(i => <Photo key={i} p={p} id={`anhoi_ngang${i}`} className="framed" />)}
         </div>
         <T p={p} id="anhoi_chu" className="tiny center-text" />
@@ -688,10 +692,10 @@ export const pages: PageDef[] = [
       ...photos('cuoi1_ngang', 2, 'Ảnh ngang ngày cưới'),
     ],
     Component: p => (
-      <div className="pg paper col">
+      <div className="pg paper col spread-between">
         <div className="gold-tag center-text" style={{ color: '#8e1622' }}>Lễ Thành Hôn • {day(p, 'cuoi1_ngay')}</div>
         <T p={p} id="cuoi1_tieude" className="serif" />
-        <div className="stack2">
+        <div className="duo-landscapes">
           <Photo p={p} id="cuoi1_ngang1" className="framed" />
           <Photo p={p} id="cuoi1_ngang2" className="framed" />
         </div>
@@ -708,11 +712,11 @@ export const pages: PageDef[] = [
       ...photos('cuoi2_doc', 2, 'Ảnh cưới cô dâu chú rể'),
     ],
     Component: p => (
-      <div className="pg pink col">
+      <div className="pg pink col spread-between">
         <T p={p} id="cuoi2_tieude" className="script xl center-text" />
-        <div className="grid2 grow">
-          <Photo p={p} id="cuoi2_doc1" className="framed" />
-          <Photo p={p} id="cuoi2_doc2" className="framed" />
+        <div className="duo-portraits">
+          <Photo p={p} id="cuoi2_doc1" className="polaroid washi tilt-l" />
+          <Photo p={p} id="cuoi2_doc2" className="polaroid washi tilt-r" />
         </div>
         <T p={p} id="cuoi2_chu" className="body italic" />
       </div>
@@ -738,9 +742,9 @@ export const pages: PageDef[] = [
     ],
     Component: p => (
       <div className="pg brown two">
-        <div className="col">
+        <div className="col spread-between">
           <T p={p} id="hat_cau" className="body italic" />
-          <Photo p={p} id="hat_anh" className="grow framed" />
+          <Photo p={p} id="hat_anh" className="song-portrait framed" />
         </div>
         <div className="col">
           <T p={p} id="hat_tieude" className="script md center-text" />
@@ -845,7 +849,7 @@ export const pages: PageDef[] = [
             </div>
           ))}
         </div>
-        <div className="grid2 grow">
+        <div className="duo-portraits compact-duo">
           <Photo p={p} id="phieu_anh1" className="polaroid washi tilt-l" />
           <Photo p={p} id="phieu_anh2" className="polaroid washi tilt-r" />
         </div>
@@ -887,7 +891,7 @@ export const pages: PageDef[] = [
     Component: p => (
       <div className="pg red center">
         <T p={p} id="cuoi_chu" className="mono" />
-        <div className="cover-pair">
+        <div className="duo-portraits">
           <Photo p={p} id="cuoi_anh1" className="cover-photo framed" />
           <Photo p={p} id="cuoi_anh2" className="cover-photo framed" />
         </div>

@@ -11,7 +11,7 @@ const PHOTO_ASSIGNMENTS: Record<string, PhotoValue> = {
   // Chương I: Đời thường (23 unique)
   // Trang 2: 1712 Ngày mình bắt đầu (2)
   batdau_anh1: pv('m017', 50, 40),
-  batdau_anh2: pv('m014', 50, 45),
+  batdau_anh2: pv('m014', 50, 50, 1.18),
   // Trang 2b: Lịch tháng 12 khoanh trái tim ngày 17 (2)
   lich_anh1: pv('m094', 50, 38),
   lich_anh2: pv('m002', 50, 45),

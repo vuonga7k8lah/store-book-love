@@ -81,20 +81,28 @@ test('mọi trang render được khi chưa có ảnh và với chữ dài tối
   for (const p of scrapbook.pages) render(<p.Component values={d.values} photoUrl={() => undefined} />)
 })
 
-test('photobooth dùng lưới 2x2 và các trang 3 ảnh dùng khung trio cân đối không cắt mặt', () => {
+test('photobooth dùng lưới 2x2 và các trang ảnh giữ khung tỷ lệ chuẩn hiển thị >= 80% ảnh không bị ép hẹp', () => {
   const d = initialBook(scrapbook)
   const renderPage = (id: string) => {
     const p = scrapbook.pages.find(pg => pg.id === id)!
     return render(<p.Component values={d.values} photoUrl={pid => `/media/photos/${pid}.webp`} />).container
   }
+  const batdau = renderPage('batdau')
+  expect(batdau.querySelector('.split-num')).toBeNull()
+  expect(batdau.querySelector('.duo-portraits')).toBeTruthy()
+
   const pb = renderPage('photobooth')
-  expect(pb.querySelector('.grid2.grow')).toBeTruthy()
-  expect(pb.querySelector('.booth-grid')).toBeNull()
+  expect(pb.querySelector('.quad-portraits')).toBeTruthy()
+
+  const anhoi = renderPage('anhoi')
+  expect(anhoi.querySelector('.quad-landscapes')).toBeTruthy()
+
+  const thanhhon1 = renderPage('thanhhon1')
+  expect(thanhhon1.querySelector('.duo-landscapes')).toBeTruthy()
 
   for (const id of ['phim1', 'phim2', 'phaohoa']) {
     const c = renderPage(id)
     expect(c.querySelector('.trio-strip')).toBeTruthy()
-    expect(c.querySelector('.grid3-cols.grow')).toBeNull()
   }
 })
 

@@ -50,9 +50,11 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
   const flip = useRef<PageFlip | null>(null)
   const index = useRef(0)
   const [pageIdx, setPageIdx] = useState(0)
+  const [flipSeq, setFlipSeq] = useState(0)
   const [quickView, setQuickView] = useState(false)
   const [bursts, setBursts] = useState<HeartBurst[]>([])
   const burstSeq = useRef(0)
+  const lastTrailAt = useRef(0)
   const downRef = useRef<{ x: number; y: number; t: number } | null>(null)
   const suppressTapFlip = useRef(false)
   const [zoom, setZoom] = useState<{ items: LightboxMedia[]; index: number; pageTitle: string } | null>(null)
@@ -113,6 +115,7 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
       const next = Number(e.data) || 0
       index.current = next
       setPageIdx(next)
+      setFlipSeq(s => s + 1)
       if (next >= pages.length - 1) setQuickView(false)
     })
     flip.current = book
@@ -193,7 +196,7 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
 
   const spawnHeart = (x: number, y: number) => {
     const id = ++burstSeq.current
-    setBursts(prev => [...prev.slice(-8), { id, x, y }])
+    setBursts(prev => [...prev.slice(-10), { id, x, y }])
     window.setTimeout(() => {
       setBursts(prev => prev.filter(item => item.id !== id))
     }, 950)
@@ -203,8 +206,16 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
     <div
       className={`viewer${landscape ? ' is-landscape' : ' is-mobile-full'}`}
       onPointerDown={e => spawnHeart(e.clientX, e.clientY)}
+      onPointerMove={e => {
+        if (e.buttons === 0 && e.pointerType === 'mouse') return
+        const now = performance.now()
+        if (now - lastTrailAt.current > 130) {
+          lastTrailAt.current = now
+          spawnHeart(e.clientX, e.clientY)
+        }
+      }}
     >
-      <RomanticEffects bursts={bursts} musicPlaying={music?.playing} />
+      <RomanticEffects bursts={bursts} musicPlaying={music?.playing} flipKey={flipSeq} />
       <div
         ref={host}
         className="book-stage"

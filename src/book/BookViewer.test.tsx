@@ -241,10 +241,34 @@ test('ẩn nút Toàn màn hình trên iPhone Safari khi trình duyệt không h
   Object.defineProperty(document.documentElement, 'requestFullscreen', { value: orig, configurable: true })
 })
 
-test('hiển thị lớp hiệu ứng lãng mạn bay nhẹ và thả tim khi chạm màn hình', () => {
+test('hiển thị đa lớp hiệu ứng lãng mạn (bokeh, cánh hoa, thả tim khi chạm và pháo sao khi lật trang)', async () => {
+  let queue: FrameRequestCallback[] = []
+  let nowMs = 0
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => queue.push(cb))
+  const wSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(390)
+  const hSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(844)
+
   const { container } = render(<ViewerWithMusic />)
   expect(container.querySelector('.romantic-fx')).toBeTruthy()
+  expect(container.querySelectorAll('.fx-bokeh').length).toBeGreaterThanOrEqual(5)
+  expect(container.querySelectorAll('.fx-petal').length).toBeGreaterThanOrEqual(16)
+
   const viewer = container.querySelector('.viewer')!
   fireEvent.pointerDown(viewer, { clientX: 160, clientY: 240 })
   expect(container.querySelector('.tap-heart')).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Trang sau' }))
+  await act(async () => {
+    for (let step = 0; step < 25; step++) {
+      nowMs += 80
+      const batch = queue
+      queue = []
+      for (const cb of batch) cb(nowMs)
+    }
+  })
+  expect(container.querySelector('.flip-sparkle')).toBeTruthy()
+
+  wSpy.mockRestore()
+  hSpy.mockRestore()
+  vi.unstubAllGlobals()
 })
