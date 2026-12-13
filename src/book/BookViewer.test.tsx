@@ -36,18 +36,104 @@ test('rời trang thì vòng vẽ của page-flip dừng hẳn', async () => {
   vi.unstubAllGlobals()
 })
 
-test('hiển thị thanh mục lục đủ các chương và bấm chương chuyển trạng thái chương đang xem', () => {
-  render(<ViewerWithMusic />)
-  const nav = screen.getByRole('navigation', { name: 'Mục lục chương' })
-  expect(nav.textContent).toContain('Đời thường')
-  expect(nav.textContent).toContain('Marathon')
-  expect(nav.textContent).toContain('Về một nhà')
-  expect(nav.textContent).toContain('Một Đời')
+test('bỏ thanh nút category và hiển thị full màn hình 100% ở chế độ mobile dọc', () => {
+  const prevW = window.innerWidth
+  const prevH = window.innerHeight
+  window.innerWidth = 390
+  window.innerHeight = 844
 
-  const btn = screen.getByRole('button', { name: 'Về một nhà' })
-  expect(btn.getAttribute('aria-current')).toBeNull()
-  fireEvent.click(btn)
-  expect(btn.getAttribute('aria-current')).toBe('step')
+  const { container } = render(<ViewerWithMusic />)
+  expect(screen.queryByRole('navigation', { name: 'Mục lục chương' })).toBeNull()
+
+  const stage = container.querySelector('.book-stage') as HTMLElement
+  expect(stage.style.width).toBe('390px')
+  expect(stage.style.height).toBe('844px')
+
+  window.innerWidth = prevW
+  window.innerHeight = prevH
+})
+
+test('ở chế độ mobile dọc, lật sang trang 2 rồi lật ngược lại về trang 1 hoạt động bình thường', async () => {
+  const prevW = window.innerWidth
+  const prevH = window.innerHeight
+  window.innerWidth = 390
+  window.innerHeight = 844
+  let queue: FrameRequestCallback[] = []
+  let nowMs = 0
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => queue.push(cb))
+  const wSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(390)
+  const hSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(844)
+
+  const flushFrames = async () => {
+    await act(async () => {
+      for (let step = 0; step < 30; step++) {
+        nowMs += 80
+        const batch = queue
+        queue = []
+        for (const cb of batch) cb(nowMs)
+      }
+    })
+  }
+
+  const { container } = render(<ViewerWithMusic />)
+  await flushFrames()
+  expect(container.querySelector('.page-counter')?.textContent).toBe('1 / 30')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Trang sau' }))
+  await flushFrames()
+  expect(container.querySelector('.page-counter')?.textContent).toBe('2 / 30')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Trang trước' }))
+  await flushFrames()
+  expect(container.querySelector('.page-counter')?.textContent).toBe('1 / 30')
+
+  wSpy.mockRestore()
+  hSpy.mockRestore()
+  window.innerWidth = prevW
+  window.innerHeight = prevH
+  vi.unstubAllGlobals()
+})
+
+test('nút Xem nhanh tự động lật hết 30 trang trong khoảng 25 giây và tự dừng ở trang cuối', async () => {
+  vi.useFakeTimers()
+  const prevW = window.innerWidth
+  const prevH = window.innerHeight
+  window.innerWidth = 390
+  window.innerHeight = 844
+  let queue: FrameRequestCallback[] = []
+  let nowMs = 0
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => queue.push(cb))
+  const wSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(390)
+  const hSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(844)
+
+  const { container } = render(<ViewerWithMusic />)
+  const quickBtn = screen.getByRole('button', { name: /Xem nhanh/i })
+  expect(quickBtn.getAttribute('aria-pressed')).toBe('false')
+
+  fireEvent.click(quickBtn)
+  expect(quickBtn.getAttribute('aria-pressed')).toBe('true')
+
+  for (let tick = 0; tick < 52; tick++) {
+    await act(async () => {
+      vi.advanceTimersByTime(500)
+      for (let f = 0; f < 10; f++) {
+        nowMs += 80
+        const batch = queue
+        queue = []
+        for (const cb of batch) cb(nowMs)
+      }
+    })
+  }
+
+  expect(container.querySelector('.page-counter')?.textContent).toBe('30 / 30')
+  expect(quickBtn.getAttribute('aria-pressed')).toBe('false')
+
+  wSpy.mockRestore()
+  hSpy.mockRestore()
+  window.innerWidth = prevW
+  window.innerHeight = prevH
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
 test('chạm nhẹ vào khung ảnh mở Lightbox, duyệt ảnh kế tiếp trong trang và đóng bằng Escape', () => {
@@ -102,17 +188,17 @@ test('chạm ảnh ở sát góc phải trang mở Lightbox nhưng không làm S
   let queue: FrameRequestCallback[] = []
   let nowMs = 0
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => queue.push(cb))
-  const wSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(366)
-  const hSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(488)
+  const wSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(390)
+  const hSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(844)
 
   const { container } = render(<ViewerWithMusic />)
   const stfBlock = container.querySelector('.stf__block')!
   const rightCoverPhoto = container.querySelector('[data-slot-id="bia_anh2"]')!
 
-  fireEvent.mouseDown(stfBlock, { clientX: 360, clientY: 10 })
-  fireEvent.pointerDown(rightCoverPhoto, { clientX: 360, clientY: 10 })
-  fireEvent.pointerUp(rightCoverPhoto, { clientX: 360, clientY: 10 })
-  fireEvent.mouseUp(window, { clientX: 360, clientY: 10 })
+  fireEvent.mouseDown(stfBlock, { clientX: 380, clientY: 10 })
+  fireEvent.pointerDown(rightCoverPhoto, { clientX: 380, clientY: 10 })
+  fireEvent.pointerUp(rightCoverPhoto, { clientX: 380, clientY: 10 })
+  fireEvent.mouseUp(window, { clientX: 380, clientY: 10 })
 
   await act(async () => {
     for (let step = 0; step < 30; step++) {
@@ -131,25 +217,6 @@ test('chạm ảnh ở sát góc phải trang mở Lightbox nhưng không làm S
   window.innerWidth = prevW
   window.innerHeight = prevH
   vi.unstubAllGlobals()
-})
-
-test('ở màn hình ngang 2 trang, bấm chương Vi vu giữ trạng thái active đúng chương Vi vu', () => {
-  const prevW = window.innerWidth
-  const prevH = window.innerHeight
-  window.innerWidth = 1440
-  window.innerHeight = 900
-  const wSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1100)
-  const hSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(720)
-
-  render(<ViewerWithMusic />)
-  const vivuBtn = screen.getByRole('button', { name: 'Vi vu' })
-  fireEvent.click(vivuBtn)
-  expect(vivuBtn.getAttribute('aria-current')).toBe('step')
-
-  wSpy.mockRestore()
-  hSpy.mockRestore()
-  window.innerWidth = prevW
-  window.innerHeight = prevH
 })
 
 test('vuốt ngang trong Lightbox trên điện thoại chuyển sang ảnh kế tiếp', () => {

@@ -14,11 +14,15 @@ type Props = {
   music?: MusicController
 }
 
+type FlipPoint = { x: number; y: number }
+
 type RawPageFlip = PageFlip & {
   isUserTouch: boolean
   isUserMove: boolean
-  userStop: (pos: unknown, isSwipe?: boolean) => void
+  userStop: (pos: FlipPoint, isSwipe?: boolean) => void
 }
+
+const QUICK_VIEW_TOTAL_MS = 25_000
 
 function useViewport() {
   const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight })
@@ -45,10 +49,9 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
   const flip = useRef<PageFlip | null>(null)
   const index = useRef(0)
   const [pageIdx, setPageIdx] = useState(0)
-  const [preferredChapter, setPreferredChapter] = useState<string | null>(null)
+  const [quickView, setQuickView] = useState(false)
   const downRef = useRef<{ x: number; y: number; t: number } | null>(null)
   const suppressTapFlip = useRef(false)
-  const activePillRef = useRef<HTMLButtonElement | null>(null)
   const [zoom, setZoom] = useState<{ items: LightboxMedia[]; index: number; pageTitle: string } | null>(null)
   const { w, h } = useViewport()
 
@@ -60,36 +63,44 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
     return el
   }), [ids])
 
-  const hasChapters = Boolean(template.chapters?.length)
   const landscape = w > h && w >= 720
-  const chromeH = hasChapters ? (landscape ? 182 : 146) : 124
-  const padX = w < 480 ? 12 : 24
-  const pageW = Math.max(220, Math.floor(Math.min((w - padX) / (landscape ? 2 : 1), (h - chromeH) * 0.75)))
-  const pageH = Math.floor(pageW / 0.75)
+  const pageW = landscape
+    ? Math.max(220, Math.floor(Math.min((w - 24) / 2, (h - 128) * 0.75)))
+    : Math.max(220, w)
+  const pageH = landscape
+    ? Math.floor(pageW / 0.75)
+    : Math.max(320, h)
+  const stageW = pageW * (landscape ? 2 : 1)
   const canFullscreen = typeof document !== 'undefined' && typeof document.documentElement?.requestFullscreen === 'function'
 
   useEffect(() => {
     const root = document.createElement('div')
     host.current!.appendChild(root)
+    // ponytail: disableFlipByClick must remain false because StPageFlip@2.0.7 computes boundsRect.left = -pageWidth
+    // in portrait mode, making isPointOnCorners({x:10,y:1}) return false and breaking flipPrev() & right-swipe.
     const book = new PageFlip(root, {
       width: pageW,
       height: pageH,
       size: 'fixed',
       showCover: true,
       usePortrait: true,
+      flippingTime: 550,
       maxShadowOpacity: 0.4,
       mobileScrollSupport: false,
-      disableFlipByClick: true,
+      disableFlipByClick: false,
       startPage: index.current,
     })
 
     const rawBook = book as RawPageFlip
     const origUserStop = rawBook.userStop.bind(rawBook)
     rawBook.userStop = (pos, isSwipe) => {
-      if (suppressTapFlip.current && !rawBook.isUserMove) {
-        suppressTapFlip.current = false
-        rawBook.isUserTouch = false
-        return
+      if (!isSwipe && !rawBook.isUserMove) {
+        const inCenterZone = pos && pos.x >= stageW * 0.18 && pos.x <= stageW * 0.82
+        if (suppressTapFlip.current || inCenterZone) {
+          suppressTapFlip.current = false
+          rawBook.isUserTouch = false
+          return
+        }
       }
       origUserStop(pos, isSwipe)
     }
@@ -99,6 +110,7 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
       const next = Number(e.data) || 0
       index.current = next
       setPageIdx(next)
+      if (next >= pages.length - 1) setQuickView(false)
     })
     flip.current = book
     return () => {
@@ -106,14 +118,23 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
       book.destroy()
       flip.current = null
     }
-  }, [nodes, pageW, pageH])
+  }, [nodes, pageW, pageH, stageW, pages.length])
 
-  const chapterStarts = useMemo(() => {
-    if (!template.chapters) return []
-    return template.chapters
-      .map(ch => ({ ...ch, startIndex: pages.findIndex(p => p.chapterId === ch.id) }))
-      .filter(ch => ch.startIndex >= 0)
-  }, [template.chapters, pages])
+  useEffect(() => {
+    if (!quickView) return
+    const totalFlips = landscape
+      ? Math.max(1, Math.ceil((pages.length - 1) / 2))
+      : Math.max(1, pages.length - 1)
+    const stepMs = Math.max(250, Math.floor(QUICK_VIEW_TOTAL_MS / totalFlips))
+    const timer = window.setInterval(() => {
+      if (!flip.current || index.current >= pages.length - 1) {
+        setQuickView(false)
+        return
+      }
+      flip.current.flipNext()
+    }, stepMs)
+    return () => window.clearInterval(timer)
+  }, [quickView, landscape, pages.length])
 
   const visibleIndices = useMemo(() => {
     if (landscape && pageIdx > 0 && pageIdx < pages.length - 1) {
@@ -124,27 +145,23 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
     return [pageIdx]
   }, [landscape, pageIdx, pages.length])
 
-  const visibleChapters = visibleIndices.map(idx => pages[idx]?.chapterId).filter(Boolean) as string[]
-  const activeChapterId =
-    (preferredChapter && visibleChapters.includes(preferredChapter) ? preferredChapter : undefined)
-    ?? visibleChapters.at(-1)
-    ?? chapterStarts[0]?.id
-
-  useEffect(() => {
-    activePillRef.current?.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'smooth' })
-  }, [activeChapterId])
-
   const counterLabel =
     visibleIndices.length === 2
       ? `${visibleIndices[0] + 1}–${visibleIndices[1] + 1} / ${pages.length}`
       : `${pageIdx + 1} / ${pages.length}`
 
-  const jumpToChapter = (chapterId: string, target: number) => {
-    const clamped = Math.max(0, Math.min(pages.length - 1, target))
-    setPreferredChapter(chapterId)
-    index.current = clamped
-    setPageIdx(clamped)
-    flip.current?.turnToPage(clamped)
+  const toggleQuickView = () => {
+    if (quickView) {
+      setQuickView(false)
+      return
+    }
+    if (pages.length <= 1) return
+    if (index.current >= pages.length - 1) {
+      index.current = 0
+      setPageIdx(0)
+      flip.current?.turnToPage(0)
+    }
+    setQuickView(true)
   }
 
   const openSlotLightbox = (slotId: string) => {
@@ -166,41 +183,38 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
     }
     const clickedIdx = items.findIndex(it => it.slotId === slotId)
     if (clickedIdx >= 0) {
+      setQuickView(false)
       setZoom({ items, index: clickedIdx, pageTitle: ownerPage.title })
     }
   }
 
   return (
-    <div className="viewer">
-      {chapterStarts.length > 0 && (
-        <nav className="chapter-bar" aria-label="Mục lục chương">
-          {chapterStarts.map(ch => {
-            const active = ch.id === activeChapterId
-            return (
-              <button
-                key={ch.id}
-                ref={active ? activePillRef : undefined}
-                type="button"
-                className={`chapter-pill${active ? ' active' : ''}`}
-                aria-current={active ? 'step' : undefined}
-                onClick={() => jumpToChapter(ch.id, ch.startIndex)}
-              >
-                {ch.label}
-              </button>
-            )
-          })}
-        </nav>
-      )}
-
+    <div className={`viewer${landscape ? ' is-landscape' : ' is-mobile-full'}`}>
       <div
         ref={host}
         className="book-stage"
-        style={{ width: pageW * (landscape ? 2 : 1), height: pageH }}
+        style={{ width: stageW, height: pageH }}
       />
 
       <div className="viewer-nav">
-        <button type="button" className="nav-step" onClick={() => { setPreferredChapter(null); flip.current?.flipPrev() }} aria-label="Trang trước">‹</button>
+        <button
+          type="button"
+          className="nav-step"
+          onClick={() => { setQuickView(false); flip.current?.flipPrev() }}
+          aria-label="Trang trước"
+        >
+          ‹
+        </button>
         <span className="page-counter" aria-live="polite">{counterLabel}</span>
+        <button
+          type="button"
+          className={`quick-btn${quickView ? ' on' : ''}`}
+          aria-label="Xem nhanh"
+          aria-pressed={quickView}
+          onClick={toggleQuickView}
+        >
+          {quickView ? '⏸ Dừng' : '▶ Xem nhanh'}
+        </button>
         {music && (
           <button
             type="button"
@@ -210,7 +224,7 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
             onClick={music.toggle}
           >
             <span className="music-disc" aria-hidden="true">♪</span>
-            <span>{music.playing ? 'Một Đời' : 'Một Đời'}</span>
+            <span>Một Đời</span>
           </button>
         )}
         {canFullscreen && (
@@ -223,7 +237,14 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
             Toàn màn hình
           </button>
         )}
-        <button type="button" className="nav-step" onClick={() => { setPreferredChapter(null); flip.current?.flipNext() }} aria-label="Trang sau">›</button>
+        <button
+          type="button"
+          className="nav-step"
+          onClick={() => { setQuickView(false); flip.current?.flipNext() }}
+          aria-label="Trang sau"
+        >
+          ›
+        </button>
       </div>
 
       {music?.notice && (

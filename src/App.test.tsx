@@ -14,7 +14,7 @@ test('trang chủ hiển thị thiệp kỷ niệm 3 năm tặng vợ Phạm H�
   expect(screen.queryByText(/Chọn đủ 100 ảnh/)).toBeNull()
 })
 
-test('bấm Mở sách & bật nhạc sẽ phát nhạc và hiển thị cuốn sách lật 5 chương', async () => {
+test('bấm Mở sách & bật nhạc sẽ phát nhạc và hiển thị cuốn sách có nút Xem nhanh (không còn thanh category)', async () => {
   const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
   render(<App />)
 
@@ -23,7 +23,8 @@ test('bấm Mở sách & bật nhạc sẽ phát nhạc và hiển thị cuốn 
   })
 
   expect(playSpy).toHaveBeenCalledTimes(1)
-  expect(await screen.findByRole('navigation', { name: 'Mục lục chương' })).toBeTruthy()
+  expect(await screen.findByRole('button', { name: /Xem nhanh/i })).toBeTruthy()
+  expect(screen.queryByRole('navigation', { name: 'Mục lục chương' })).toBeNull()
   playSpy.mockRestore()
 })
 
@@ -36,7 +37,7 @@ test('bấm Mở không bật nhạc sẽ mở thẳng vào sách mà không ph�
   })
 
   expect(playSpy).not.toHaveBeenCalled()
-  expect(await screen.findByRole('navigation', { name: 'Mục lục chương' })).toBeTruthy()
+  expect(await screen.findByRole('button', { name: /Xem nhanh/i })).toBeTruthy()
   playSpy.mockRestore()
 })
 
@@ -45,7 +46,7 @@ test('mở sách rồi sang #/sua và quay lại #/ sẽ hiển thị lại tấ
   await act(async () => {
     fireEvent.click(await screen.findByRole('button', { name: /Mở không bật nhạc/i }))
   })
-  expect(await screen.findByRole('navigation', { name: 'Mục lục chương' })).toBeTruthy()
+  expect(await screen.findByRole('button', { name: /Xem nhanh/i })).toBeTruthy()
 
   await act(async () => {
     location.hash = '#/sua'
@@ -65,7 +66,7 @@ test('khi IndexedDB bị chặn ở trình duyệt riêng tư, người xem sác
   location.hash = '#/xem'
   render(<App />)
 
-  expect(await screen.findByRole('navigation', { name: 'Mục lục chương' })).toBeTruthy()
+  expect(await screen.findByRole('button', { name: /Xem nhanh/i })).toBeTruthy()
   expect(screen.queryByRole('alert')).toBeNull()
   loadSpy.mockRestore()
 })
