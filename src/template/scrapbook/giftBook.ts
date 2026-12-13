@@ -12,6 +12,9 @@ const PHOTO_ASSIGNMENTS: Record<string, PhotoValue> = {
   // Trang 2: 1712 Ngày mình bắt đầu (2)
   batdau_anh1: pv('m017', 50, 40),
   batdau_anh2: pv('m014', 50, 45),
+  // Trang 2b: Lịch tháng 12 khoanh trái tim ngày 17 (2)
+  lich_anh1: pv('m094', 50, 38),
+  lich_anh2: pv('m002', 50, 45),
   // Trang 3: Photobooth & clip 6s má hồng (4)
   pb_anh1: pv('m001', 50, 50),
   pb_anh2: pv('m004', 50, 50),
@@ -31,6 +34,9 @@ const PHOTO_ASSIGNMENTS: Record<string, PhotoValue> = {
   love_anh1: pv('m002', 50, 45),
   love_anh2: pv('m010', 50, 42),
   love_anh3: pv('m045', 50, 38),
+  // Trang 6b: Tin nhắn ngọt ngào giữa ck & bé (2)
+  chat_anh1: pv('m045', 50, 38),
+  chat_anh2: pv('m060', 50, 50),
   // Trang 7: Cuộn phim qua những tấm gương (3)
   phim1_anh1: pv('m013', 50, 45),
   phim1_anh2: pv('m021', 50, 45),
@@ -40,7 +46,10 @@ const PHOTO_ASSIGNMENTS: Record<string, PhotoValue> = {
   phim2_anh2: pv('m058', 50, 45),
   phim2_anh3: pv('m059', 50, 45),
 
-  // Chương II: Những chuyến vi vu (24 unique)
+  // Chương II: Những chuyến vi vu
+  // Trang 11a: Vé máy bay tình yêu — Love Boarding Pass (2)
+  ve_anh1: pv('m073', 50, 46),
+  ve_anh2: pv('m025', 50, 48),
   // Trang 9: Săn mây Tây Bắc (4)
   may_anh1: pv('m072', 50, 45),
   may_anh2: pv('m073', 50, 48),
@@ -72,6 +81,10 @@ const PHOTO_ASSIGNMENTS: Record<string, PhotoValue> = {
   // Trang 15: Phố đêm lung linh (2)
   dem_anh1: pv('m011', 50, 50),
   dem_anh2: pv('m029', 50, 48),
+  // Trang 15b: Dây đèn đom đóm & Polaroid đung đưa (3)
+  day_anh1: pv('m093', 50, 50),
+  day_anh2: pv('m083', 50, 42),
+  day_anh3: pv('m071', 50, 42),
 
   // Chương III: Cung đường Marathon (16 unique)
   // Trang 16: 5 giờ sáng & bước chạy có đôi (4)
@@ -140,6 +153,9 @@ const PHOTO_ASSIGNMENTS: Record<string, PhotoValue> = {
   // Trang 28: 20 điều chồng thương ở vợ (2)
   yeu_anh1: pv('m077', 50, 42),
   yeu_anh2: pv('m080', 50, 45),
+  // Trang 28b: Phiếu đặc quyền của vợ yêu — Love Coupons (2)
+  phieu_anh1: pv('m023', 50, 42),
+  phieu_anh2: pv('m049', 50, 40),
   // Trang 29: Lá thư kỷ niệm 3 năm gửi vợ (2)
   tiep_anh1: pv('m057', 50, 42),
   tiep_anh2: pv('m088', 50, 45),

@@ -6,11 +6,16 @@ import { emptyBook, initialBook, visiblePages, type PhotoValue } from '../types'
 const slots = scrapbook.pages.flatMap(p => p.slots)
 const photoSlots = slots.filter(s => s.kind === 'photo')
 
-test('30 trang chia đủ 6 mục chương, hai bìa bắt buộc', () => {
-  expect(scrapbook.pages).toHaveLength(30)
+test('35 trang chia đủ 6 mục chương, gồm 5 mẫu trang cute & lãng mạn mới, hai bìa bắt buộc', () => {
+  expect(scrapbook.pages).toHaveLength(35)
   expect(scrapbook.pages[0].id).toBe('bia')
   expect(scrapbook.pages.at(-1)!.id).toBe('biasau')
   expect(scrapbook.pages[0].required && scrapbook.pages.at(-1)!.required).toBe(true)
+
+  const pageIds = scrapbook.pages.map(p => p.id)
+  for (const cuteId of ['lich1712', 'tinnhan', 'vetauyeu', 'dayanh', 'phieuyeu']) {
+    expect(pageIds).toContain(cuteId)
+  }
 
   const chapterIds = (scrapbook.chapters ?? []).map(c => c.id)
   expect(chapterIds).toEqual(['mo-dau', 'doi-thuong', 'vi-vu', 'marathon', 've-mot-nha', 'mot-doi'])
@@ -19,9 +24,9 @@ test('30 trang chia đủ 6 mục chương, hai bìa bắt buộc', () => {
   }
 })
 
-test('slot id không trùng và tổng số ô ảnh là 102', () => {
+test('slot id không trùng và tổng số ô ảnh là 113', () => {
   expect(new Set(slots.map(s => s.id)).size).toBe(slots.length)
-  expect(photoSlots).toHaveLength(102)
+  expect(photoSlots).toHaveLength(113)
 })
 
 test('initialBook điền kín 100% ô ảnh và phủ trọn cả 98 media độc nhất', () => {

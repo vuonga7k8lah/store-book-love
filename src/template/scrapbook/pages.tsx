@@ -107,6 +107,43 @@ export const pages: PageDef[] = [
     ),
   },
 
+  // 2b. Lịch tháng 12/2023 khoanh trái tim ngày 17 (2 slots)
+  {
+    id: 'lich1712', title: 'Lịch tháng 12 — Ngày khoanh tròn trái tim', chapterId: 'doi-thuong',
+    slots: [
+      text('lich_thang', 'Tháng năm', 'Tháng 12 • 2023', 24),
+      text('lich_tieude', 'Tiêu đề', 'Chủ nhật 17.12 — Ngày đặc biệt nhất', 44),
+      text('lich_ghichu', 'Ghi chú tay', 'Giữa 31 ngày mùa đông năm ấy, có một ngày Chủ nhật đã biến hai đứa thành “chúng mình” suốt cả đời.', 180, true),
+      ...photos('lich_anh', 2),
+    ],
+    Component: p => (
+      <div className="pg paper col">
+        <div className="cal-card">
+          <div className="cal-head">
+            <T p={p} id="lich_thang" className="mono" />
+            <span className="cal-heart-tag">♥ save our date</span>
+          </div>
+          <div className="cal-weekdays">
+            {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(d => <span key={d}>{d}</span>)}
+          </div>
+          <div className="cal-days" aria-hidden="true">
+            {['', '', '', '', ...Array.from({ length: 31 }, (_, idx) => String(idx + 1))].map((d, idx) => (
+              <span key={idx} className={`cal-day${d === '17' ? ' love-day' : ''}`}>
+                {d}
+              </span>
+            ))}
+          </div>
+        </div>
+        <T p={p} id="lich_tieude" className="script lg center-text" />
+        <div className="grid2 grow">
+          <Photo p={p} id="lich_anh1" className="polaroid washi tilt-l" />
+          <Photo p={p} id="lich_anh2" className="polaroid washi tilt-r" />
+        </div>
+        <T p={p} id="lich_ghichu" className="tiny italic" />
+      </div>
+    ),
+  },
+
   // 3. Photobooth & clip 6s (4 slots)
   {
     id: 'photobooth', title: 'Photobooth & biểu cảm của bé', chapterId: 'doi-thuong',
@@ -187,6 +224,37 @@ export const pages: PageDef[] = [
     ),
   },
 
+  // 6b. Khung tin nhắn thương nhớ giữa ck & bé (2 slots)
+  {
+    id: 'tinnhan', title: 'Tin nhắn ngọt ngào mỗi ngày của hai đứa', chapterId: 'doi-thuong',
+    slots: [
+      text('chat_ten', 'Tên khung chat', '♥ Bé yêu của chồng • 1.096 ngày thương', 46),
+      text('chat_msg1', 'Tin nhắn vợ 1', 'Chồng ơi hôm nay đi làm có mệt không? Tối về ăn cơm cùng vk nhé ♥', 110),
+      text('chat_msg2', 'Tin nhắn chồng 1', 'Chỉ cần nhìn thấy nụ cười của bé là bao nhiêu mệt mỏi bay hết luôn!', 110),
+      text('chat_msg3', 'Tin nhắn vợ 2', 'Thương ck nhất trên đời luôn á ❀', 90),
+      text('chat_msg4', 'Tin nhắn chồng 2', 'Chồng cũng thương vợ — hôm nay, ngày mai và cả một đời sau nữa ♥', 110),
+      ...photos('chat_anh', 2),
+    ],
+    Component: p => (
+      <div className="pg pink col">
+        <div className="chat-window">
+          <div className="chat-header">
+            <span className="chat-dot" />
+            <T p={p} id="chat_ten" className="tiny" />
+          </div>
+          <div className="chat-feed">
+            <div className="bubble left"><T p={p} id="chat_msg1" className="tiny" /></div>
+            <div className="chat-sticker right"><Photo p={p} id="chat_anh1" className="sticker-ph" /></div>
+            <div className="bubble right"><T p={p} id="chat_msg2" className="tiny" /></div>
+            <div className="bubble left"><T p={p} id="chat_msg3" className="tiny" /></div>
+            <div className="chat-sticker left"><Photo p={p} id="chat_anh2" className="sticker-ph" /></div>
+            <div className="bubble right"><T p={p} id="chat_msg4" className="tiny" /></div>
+          </div>
+        </div>
+      </div>
+    ),
+  },
+
   // 7. Cuộn phim gương & ánh mắt (3 slots)
   {
     id: 'phim1', title: 'Cuộn phim qua những tấm gương', chapterId: 'doi-thuong',
@@ -225,7 +293,45 @@ export const pages: PageDef[] = [
     ),
   },
 
-  // CHƯƠNG II — NHỮNG CHUYẾN VI VU (Trang 9–15, 24 slots)
+  // CHƯƠNG II — NHỮNG CHUYẾN VI VU (Trang 11–19)
+  // 11a. Tấm vé chuyến bay hạnh phúc — Love Boarding Pass (2 slots)
+  {
+    id: 'vetauyeu', title: 'Tấm vé hành trình — Love Boarding Pass', chapterId: 'vi-vu',
+    slots: [
+      text('ve_hang', 'Hãng bay', 'LOVE AIRLINES • VÉ HẠNH PHÚC TRỌN ĐỜI', 45),
+      text('ve_khach', 'Hành khách', 'HÙNG VƯƠNG ♥ PHẠM HẠNH', 40),
+      text('ve_di', 'Điểm đi', '17.12.23', 14),
+      text('ve_den', 'Điểm đến', 'MÃI MÃI', 14),
+      text('ve_loi', 'Lời nhắn trên vé', 'Mỗi chuyến đi cùng vợ là một trang thanh xuân rực rỡ mà chồng luôn muốn cất giữ thật kỹ.', 170, true),
+      ...photos('ve_anh', 2),
+    ],
+    Component: p => (
+      <div className="pg cream col">
+        <div className="boarding-pass">
+          <div className="bp-top">
+            <T p={p} id="ve_hang" className="mono" />
+          </div>
+          <div className="bp-route">
+            <T p={p} id="ve_di" className="serif" />
+            <span className="bp-plane" aria-hidden="true">✈ ♥</span>
+            <T p={p} id="ve_den" className="serif" />
+          </div>
+          <div className="bp-meta">
+            <div><span className="bp-lbl">HÀNH KHÁCH</span><T p={p} id="ve_khach" className="tiny" /></div>
+            <div><span className="bp-lbl">GHẾ</span><div className="tx tiny"><strong>BÊN NHAU</strong></div></div>
+          </div>
+          <div className="bp-tear" aria-hidden="true" />
+          <div className="bp-barcode" aria-hidden="true">║▌║█║▌│║▌█║ ♥ 17122023 ♥ ║▌│█║▌║</div>
+        </div>
+        <div className="grid2 grow">
+          <Photo p={p} id="ve_anh1" className="polaroid washi tilt-l" />
+          <Photo p={p} id="ve_anh2" className="polaroid washi tilt-r" />
+        </div>
+        <T p={p} id="ve_loi" className="tiny italic" />
+      </div>
+    ),
+  },
+
   // 9. Săn mây Tây Bắc (4 slots)
   {
     id: 'sanmay', title: 'Săn mây & những đỉnh núi mình qua', chapterId: 'vi-vu',
@@ -359,6 +465,35 @@ export const pages: PageDef[] = [
           <Photo p={p} id="dem_anh2" className="framed" />
         </div>
         <T p={p} id="dem_chu" className="body italic" />
+      </div>
+    ),
+  },
+
+  // 15b. Dây đèn đom đóm & kẹp ảnh Polaroid đung đưa (3 slots)
+  {
+    id: 'dayanh', title: 'Dây đèn đom đóm & kẹp gỗ Polaroid', chapterId: 'vi-vu',
+    slots: [
+      text('day_tieude', 'Tiêu đề', 'Lung linh những đêm mình bên nhau', 44),
+      text('day_chu', 'Lời nhắn', 'Gió khẽ đung đưa những tấm hình kỷ niệm dưới ánh đèn vàng ấm áp như vòng tay của hai đứa.', 170, true),
+      ...photos('day_anh', 3),
+    ],
+    Component: p => (
+      <div className="pg black fairy-bg col spread-between">
+        <T p={p} id="day_tieude" className="script lg center-text" />
+        <div className="clothesline-wrap">
+          <div className="fairy-wire" aria-hidden="true">
+            <span className="bulb b1" /><span className="bulb b2" /><span className="bulb b3" /><span className="bulb b4" /><span className="bulb b5" />
+          </div>
+          <div className="hanging-row">
+            {[1, 2, 3].map(i => (
+              <div key={i} className={`hanging-card sway-${i}`}>
+                <span className="wood-clip" aria-hidden="true" />
+                <Photo p={p} id={`day_anh${i}`} className="polaroid" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <T p={p} id="day_chu" className="small center-text" />
       </div>
     ),
   },
@@ -682,6 +817,38 @@ export const pages: PageDef[] = [
           <Photo p={p} id="yeu_anh2" className="framed" />
         </div>
         <ol className="things">{items(p, 'yeu_ds').map((s, i) => <li key={i}>{s}</li>)}</ol>
+      </div>
+    ),
+  },
+
+  // 28b. Phiếu đặc quyền trọn đời của vợ yêu — Love Coupons (2 slots)
+  {
+    id: 'phieuyeu', title: 'Phiếu đặc quyền trọn đời tặng vợ', chapterId: 'mot-doi',
+    slots: [
+      text('phieu_tieude', 'Tiêu đề', 'Phiếu đặc quyền riêng của vợ yêu', 42),
+      list('phieu_ds', 'Danh sách phiếu đặc quyền', [
+        '🎟 01 Phiếu ôm thật chặt làm lành ngay lập tức',
+        '🎟 01 Phiếu chồng vào bếp nấu mọi món bé thèm',
+        '🎟 01 Phiếu xách ba lô đi trốn cùng nhau cuối tuần',
+        '🎟 Đặc quyền được chồng yêu chiều — Hiệu lực: Cả Một Đời',
+      ], 4, 65),
+      ...photos('phieu_anh', 2),
+    ],
+    Component: p => (
+      <div className="pg pink dots col">
+        <T p={p} id="phieu_tieude" className="script lg center-text" />
+        <div className="coupon-list">
+          {items(p, 'phieu_ds').map((cp, i) => (
+            <div key={i} className="love-coupon">
+              <span className="coupon-text">{cp}</span>
+              <span className="coupon-stamp">VIP ♥ VK</span>
+            </div>
+          ))}
+        </div>
+        <div className="grid2 grow">
+          <Photo p={p} id="phieu_anh1" className="polaroid washi tilt-l" />
+          <Photo p={p} id="phieu_anh2" className="polaroid washi tilt-r" />
+        </div>
       </div>
     ),
   },

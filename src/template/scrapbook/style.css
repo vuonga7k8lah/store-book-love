@@ -115,3 +115,153 @@
 
 .letter-box { background: rgba(255,255,255,.78); border-left: .8cqw solid #8e1622; padding: 2.2cqw 2.6cqw; border-radius: .8cqw; flex: 1; overflow: hidden; }
 .letter-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8cqw; height: 32%; flex-shrink: 0; }
+
+/* Hiệu ứng băng keo Washi, độ nghiêng Polaroid & nhịp tim lãng mạn */
+.tilt-l { transform: rotate(-2.2deg); }
+.tilt-r { transform: rotate(2.2deg); }
+.washi { overflow: visible; }
+.washi > img, .washi > video { border-radius: .4cqw; }
+.washi::after {
+  content: ''; position: absolute; top: -1.4cqw; left: 50%; transform: translateX(-50%) rotate(-3deg);
+  width: 14cqw; height: 3.2cqw; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(45deg, rgba(235,152,168,.72) 0 1.2cqw, rgba(255,228,233,.78) 1.2cqw 2.4cqw);
+  box-shadow: 0 .3cqw .8cqw rgba(0,0,0,.14); border-radius: .3cqw;
+}
+.pin { animation: heart-beat 2.2s ease-in-out infinite; display: inline-block; }
+.heart { animation: soft-float 4.5s ease-in-out infinite; }
+.vinyl-btn.spinning::after {
+  content: '♪ ♫'; position: absolute; top: -3cqw; right: 2cqw; color: #ffe3b3; font-size: 4.2cqw;
+  animation: note-rise 2.2s ease-in-out infinite; pointer-events: none;
+}
+
+/* Mẫu 1: Lịch tháng 12 khoanh tròn trái tim ngày 17 */
+.cal-card {
+  background: #fff; border-radius: 1.8cqw; padding: 2.2cqw 2.6cqw;
+  box-shadow: 0 1cqw 2.8cqw rgba(90,26,31,.12); border: .3cqw solid rgba(142,22,34,.15);
+}
+.cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2cqw; color: #8e1622; }
+.cal-heart-tag { font-family: 'Dancing Script', cursive; font-size: 4cqw; color: #c42b3d; }
+.cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: .5cqw; }
+.cal-weekdays { font-size: 2.1cqw; font-weight: 700; color: #9c6644; margin-bottom: .6cqw; }
+.cal-day { font-size: 2.35cqw; padding: .55cqw 0; border-radius: 50%; position: relative; color: #5a1a1f; }
+.cal-day.love-day {
+  background: #c42b3d; color: #fff; font-weight: 700;
+  box-shadow: 0 0 0 .6cqw rgba(196,43,61,.25);
+  animation: heart-beat 1.8s ease-in-out infinite;
+}
+.cal-day.love-day::after {
+  content: '♥'; position: absolute; top: -1.3cqw; right: -.6cqw; font-size: 2.2cqw; color: #ff4d6d;
+}
+
+/* Mẫu 2: Khung tin nhắn thương nhớ ck & bé */
+.chat-window {
+  background: rgba(255,255,255,.82); border-radius: 2.4cqw; padding: 2.2cqw; flex: 1;
+  display: flex; flex-direction: column; gap: 1.6cqw; box-shadow: 0 1.2cqw 3.2cqw rgba(90,26,31,.12);
+  border: .3cqw solid rgba(255,255,255,.95); overflow: hidden;
+}
+.chat-header {
+  display: flex; align-items: center; gap: 1.4cqw; padding-bottom: 1.4cqw;
+  border-bottom: .25cqw dashed rgba(142,22,34,.22); color: #8e1622; font-weight: 600;
+}
+.chat-dot { width: 2cqw; height: 2cqw; border-radius: 50%; background: #ff4d6d; box-shadow: 0 0 1.2cqw #ff4d6d; }
+.chat-feed { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 1.1cqw; overflow: hidden; }
+.bubble {
+  max-width: 82%; padding: 1.4cqw 2.2cqw; border-radius: 2.2cqw; position: relative;
+  box-shadow: 0 .4cqw 1.2cqw rgba(0,0,0,.06);
+}
+.bubble.left { align-self: flex-start; background: #fff; color: #5a1a1f; border-bottom-left-radius: .4cqw; }
+.bubble.right { align-self: flex-end; background: linear-gradient(135deg, #c42b3d, #9e1929); color: #fff8f2; border-bottom-right-radius: .4cqw; }
+.chat-sticker { width: 34%; aspect-ratio: 4 / 3; flex-shrink: 0; }
+.chat-sticker.right { align-self: flex-end; }
+.chat-sticker.left { align-self: flex-start; }
+.sticker-ph { width: 100%; height: 100%; border-radius: 1.8cqw; border: .6cqw solid #fff; box-shadow: 0 .6cqw 1.8cqw rgba(0,0,0,.15); }
+
+/* Mẫu 3: Vé chuyến bay hạnh phúc — Love Boarding Pass */
+.boarding-pass {
+  background: #fff; border-radius: 2cqw; overflow: hidden;
+  box-shadow: 0 1.2cqw 3cqw rgba(90,26,31,.14); border: .3cqw solid rgba(142,22,34,.2);
+}
+.bp-top { background: #8e1622; color: #fff8f0; padding: 1.3cqw 2.4cqw; text-align: center; }
+.bp-route { display: flex; align-items: center; justify-content: space-around; padding: 1.8cqw 2.4cqw .8cqw; color: #8e1622; }
+.bp-plane { font-size: 4.4cqw; color: #c42b3d; animation: plane-glide 3.2s ease-in-out infinite; }
+.bp-meta { display: flex; justify-content: space-between; padding: .8cqw 2.8cqw 1.4cqw; gap: 2cqw; }
+.bp-lbl { display: block; font-size: 1.9cqw; letter-spacing: .08em; color: #9c6644; }
+.bp-tear { border-top: .35cqw dashed rgba(142,22,34,.32); margin: 0 1.6cqw; }
+.bp-barcode { text-align: center; font-size: 2.2cqw; letter-spacing: .06em; color: #5a1a1f; padding: 1cqw 2cqw 1.3cqw; opacity: .82; }
+
+/* Mẫu 4: Dây đèn đom đóm & Polaroid kẹp gỗ đung đưa */
+.fairy-bg {
+  background: radial-gradient(circle at 50% 25%, #381722 0%, #160f12 75%);
+}
+.clothesline-wrap { position: relative; width: 100%; padding-top: 4.5cqw; margin: auto 0; }
+.fairy-wire {
+  position: absolute; top: 2.2cqw; left: -2cqw; right: -2cqw; height: 3cqw;
+  border-bottom: .35cqw solid rgba(230,199,156,.65); border-radius: 50%;
+}
+.bulb {
+  position: absolute; bottom: -1.1cqw; width: 2.1cqw; height: 2.1cqw; border-radius: 50%;
+  background: #ffe6a3; box-shadow: 0 0 2.4cqw .9cqw rgba(255,214,120,.85);
+  animation: twinkle 2s ease-in-out infinite alternate;
+}
+.bulb.b1 { left: 10%; animation-delay: 0s; }
+.bulb.b2 { left: 30%; animation-delay: .5s; }
+.bulb.b3 { left: 50%; animation-delay: 1s; }
+.bulb.b4 { left: 70%; animation-delay: .3s; }
+.bulb.b5 { left: 88%; animation-delay: .8s; }
+.hanging-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; width: 100%; aspect-ratio: 16 / 11.5; }
+.hanging-card { position: relative; display: flex; flex-direction: column; transform-origin: 50% -2cqw; }
+.hanging-card > .ph { flex: 1; width: 100%; }
+.wood-clip {
+  position: absolute; top: -2.2cqw; left: 50%; transform: translateX(-50%);
+  width: 1.6cqw; height: 3.6cqw; background: linear-gradient(180deg, #deb887, #b5834d);
+  border-radius: .3cqw; z-index: 4; box-shadow: 0 .4cqw .8cqw rgba(0,0,0,.4);
+}
+.sway-1 { animation: polaroid-sway 4.2s ease-in-out infinite; }
+.sway-2 { animation: polaroid-sway 4.8s ease-in-out -1.5s infinite; }
+.sway-3 { animation: polaroid-sway 4.4s ease-in-out -2.7s infinite; }
+
+/* Mẫu 5: Phiếu đặc quyền trọn đời của vợ yêu — Love Coupons */
+.coupon-list { display: flex; flex-direction: column; gap: 1.3cqw; }
+.love-coupon {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.6cqw;
+  background: #fff9f5; border: .35cqw dashed #c42b3d; border-radius: 1.4cqw;
+  padding: 1.3cqw 2cqw; box-shadow: 0 .5cqw 1.4cqw rgba(142,22,34,.1);
+}
+.coupon-text { font-size: 2.45cqw; font-weight: 600; color: #5a1a1f; line-height: 1.3; overflow-wrap: anywhere; }
+.coupon-stamp {
+  flex-shrink: 0; background: #c42b3d; color: #fff; font-size: 1.9cqw; font-weight: 700;
+  padding: .45cqw 1.2cqw; border-radius: 999px; letter-spacing: .05em;
+}
+
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.13); }
+  55% { transform: scale(0.98); }
+  75% { transform: scale(1.08); }
+}
+@keyframes soft-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1cqw); }
+}
+@keyframes note-rise {
+  0% { transform: translateY(1cqw) scale(.85); opacity: 0; }
+  45% { opacity: .95; }
+  100% { transform: translateY(-3.5cqw) scale(1.1); opacity: 0; }
+}
+@keyframes plane-glide {
+  0%, 100% { transform: translateX(-1cqw); }
+  50% { transform: translateX(1.2cqw); }
+}
+@keyframes twinkle {
+  0% { opacity: .55; transform: scale(.88); }
+  100% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes polaroid-sway {
+  0%, 100% { transform: rotate(-2.4deg); }
+  50% { transform: rotate(2.4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin, .heart, .cal-day.love-day, .bp-plane, .bulb, .sway-1, .sway-2, .sway-3, .vinyl-btn.spinning::after {
+    animation: none;
+  }
+}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { PageFlip } from 'page-flip'
 import { visiblePages, type BookData, type PageProps, type PhotoValue, type Template } from '../template/types'
 import { Lightbox, type LightboxMedia } from './Lightbox'
+import { RomanticEffects, type HeartBurst } from './RomanticEffects'
 import type { MusicController } from './useMusic'
 import './viewer.css'
 
@@ -50,6 +51,8 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
   const index = useRef(0)
   const [pageIdx, setPageIdx] = useState(0)
   const [quickView, setQuickView] = useState(false)
+  const [bursts, setBursts] = useState<HeartBurst[]>([])
+  const burstSeq = useRef(0)
   const downRef = useRef<{ x: number; y: number; t: number } | null>(null)
   const suppressTapFlip = useRef(false)
   const [zoom, setZoom] = useState<{ items: LightboxMedia[]; index: number; pageTitle: string } | null>(null)
@@ -84,7 +87,7 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
       size: 'fixed',
       showCover: true,
       usePortrait: true,
-      flippingTime: 550,
+      flippingTime: 480,
       maxShadowOpacity: 0.4,
       mobileScrollSupport: false,
       disableFlipByClick: false,
@@ -188,8 +191,20 @@ export function BookViewer({ template, data, photoUrl, videoUrl, music }: Props)
     }
   }
 
+  const spawnHeart = (x: number, y: number) => {
+    const id = ++burstSeq.current
+    setBursts(prev => [...prev.slice(-8), { id, x, y }])
+    window.setTimeout(() => {
+      setBursts(prev => prev.filter(item => item.id !== id))
+    }, 950)
+  }
+
   return (
-    <div className={`viewer${landscape ? ' is-landscape' : ' is-mobile-full'}`}>
+    <div
+      className={`viewer${landscape ? ' is-landscape' : ' is-mobile-full'}`}
+      onPointerDown={e => spawnHeart(e.clientX, e.clientY)}
+    >
+      <RomanticEffects bursts={bursts} musicPlaying={music?.playing} />
       <div
         ref={host}
         className="book-stage"

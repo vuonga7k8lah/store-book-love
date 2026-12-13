@@ -77,15 +77,15 @@ test('ở chế độ mobile dọc, lật sang trang 2 rồi lật ngược lạ
 
   const { container } = render(<ViewerWithMusic />)
   await flushFrames()
-  expect(container.querySelector('.page-counter')?.textContent).toBe('1 / 30')
+  expect(container.querySelector('.page-counter')?.textContent).toBe('1 / 35')
 
   fireEvent.click(screen.getByRole('button', { name: 'Trang sau' }))
   await flushFrames()
-  expect(container.querySelector('.page-counter')?.textContent).toBe('2 / 30')
+  expect(container.querySelector('.page-counter')?.textContent).toBe('2 / 35')
 
   fireEvent.click(screen.getByRole('button', { name: 'Trang trước' }))
   await flushFrames()
-  expect(container.querySelector('.page-counter')?.textContent).toBe('1 / 30')
+  expect(container.querySelector('.page-counter')?.textContent).toBe('1 / 35')
 
   wSpy.mockRestore()
   hSpy.mockRestore()
@@ -125,7 +125,7 @@ test('nút Xem nhanh tự động lật hết 30 trang trong khoảng 25 giây v
     })
   }
 
-  expect(container.querySelector('.page-counter')?.textContent).toBe('30 / 30')
+  expect(container.querySelector('.page-counter')?.textContent).toBe('35 / 35')
   expect(quickBtn.getAttribute('aria-pressed')).toBe('false')
 
   wSpy.mockRestore()
@@ -210,7 +210,7 @@ test('chạm ảnh ở sát góc phải trang mở Lightbox nhưng không làm S
   })
 
   expect(screen.getByRole('dialog')).toBeTruthy()
-  expect(container.querySelector('.page-counter')?.textContent).toBe('1 / 30')
+  expect(container.querySelector('.page-counter')?.textContent).toBe('1 / 35')
 
   wSpy.mockRestore()
   hSpy.mockRestore()
@@ -239,4 +239,12 @@ test('ẩn nút Toàn màn hình trên iPhone Safari khi trình duyệt không h
   render(<ViewerWithMusic />)
   expect(screen.queryByRole('button', { name: /Toàn màn hình/i })).toBeNull()
   Object.defineProperty(document.documentElement, 'requestFullscreen', { value: orig, configurable: true })
+})
+
+test('hiển thị lớp hiệu ứng lãng mạn bay nhẹ và thả tim khi chạm màn hình', () => {
+  const { container } = render(<ViewerWithMusic />)
+  expect(container.querySelector('.romantic-fx')).toBeTruthy()
+  const viewer = container.querySelector('.viewer')!
+  fireEvent.pointerDown(viewer, { clientX: 160, clientY: 240 })
+  expect(container.querySelector('.tap-heart')).toBeTruthy()
 })

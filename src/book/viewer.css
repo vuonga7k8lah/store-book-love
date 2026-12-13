@@ -89,3 +89,68 @@
 }
 .lightbox-arrow.prev { left: 6px; }
 .lightbox-arrow.next { right: 6px; }
+
+.romantic-fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 15;
+}
+.fx-petal {
+  position: absolute;
+  bottom: -28px;
+  color: rgba(255, 196, 208, 0.36);
+  text-shadow: 0 0 8px rgba(255, 160, 180, 0.35);
+  animation-name: float-petal;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+@keyframes float-petal {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85); opacity: 0; }
+  12% { opacity: 0.48; }
+  50% { transform: translate3d(16px, -52dvh, 0) rotate(160deg) scale(1); opacity: 0.38; }
+  88% { opacity: 0.32; }
+  100% { transform: translate3d(-14px, -106dvh, 0) rotate(320deg) scale(0.9); opacity: 0; }
+}
+
+.tap-heart-group {
+  position: fixed;
+  pointer-events: none;
+  z-index: 50;
+}
+.tap-heart {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #ff6b86;
+  font-size: 16px;
+  text-shadow: 0 2px 8px rgba(255, 107, 134, 0.55);
+  animation: pop-heart 0.9s cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+}
+.tap-heart.h-b {
+  color: #ffd6a5;
+  font-size: 12px;
+  animation-name: pop-heart-left;
+}
+.tap-heart.h-c {
+  color: #ffb3c1;
+  font-size: 11px;
+  animation-name: pop-heart-right;
+}
+@keyframes pop-heart {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.95; }
+  100% { transform: translate(-50%, -62px) scale(1.25); opacity: 0; }
+}
+@keyframes pop-heart-left {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; }
+  100% { transform: translate(-28px, -46px) rotate(-18deg) scale(1.05); opacity: 0; }
+}
+@keyframes pop-heart-right {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; }
+  100% { transform: translate(18px, -50px) rotate(18deg) scale(1.05); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-petal, .tap-heart { animation: none; display: none; }
+}

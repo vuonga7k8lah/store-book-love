@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BookViewer } from './book/BookViewer'
+import { RomanticEffects, type HeartBurst } from './book/RomanticEffects'
 import { useMusic, type MusicController } from './book/useMusic'
 import { Editor } from './editor/Editor'
 import { bookStore } from './store/bookStore'
@@ -8,8 +9,18 @@ import { scrapbook } from './template/scrapbook'
 import './app.css'
 
 function GiftCard({ onOpen }: { onOpen: (withMusic: boolean) => void }) {
+  const [bursts, setBursts] = useState<HeartBurst[]>([])
+  const seq = useRef(0)
   return (
-    <section className="gift-screen">
+    <section
+      className="gift-screen"
+      onPointerDown={e => {
+        const id = ++seq.current
+        setBursts(b => [...b.slice(-6), { id, x: e.clientX, y: e.clientY }])
+        window.setTimeout(() => setBursts(b => b.filter(x => x.id !== id)), 950)
+      }}
+    >
+      <RomanticEffects bursts={bursts} />
       <div className="gift-card">
         <div className="wax-seal" aria-hidden="true">V ♥ H</div>
         <span className="gift-kicker">Món quà kỷ niệm 3 năm yêu nhau</span>
