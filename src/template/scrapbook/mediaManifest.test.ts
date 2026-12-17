@@ -1,6 +1,10 @@
 import { MEDIA_BY_ID, MEDIA_ITEMS, PRESET_PHOTOS, PRESET_VIDEOS } from './mediaManifest'
 
-type NodeFs = { existsSync(p: string): boolean; statSync(p: string): { size: number } }
+type NodeFs = {
+  existsSync(p: string): boolean
+  statSync(p: string): { size: number }
+  readFileSync(p: string, enc: string): string
+}
 
 const DUPLICATES = [
   'z6301445253154_36a1f6e89e1312bfe19e9281aa2c8c66.jpg',
@@ -42,4 +46,14 @@ test('ảnh HEIC có cờ xoay EXIF (vd IMG_0909.HEIC) được xoay đứng đ�
       expect(fs.statSync(vidPath).size).toBeGreaterThan(1000)
     }
   }
+})
+
+test('cấu hình Cloudflare public/_headers bật cache 30 ngày (max-age=2592000) cho ảnh, video và nhạc', async () => {
+  const fsMod = 'node:' + 'fs'
+  const fs = (await import(/* @vite-ignore */ fsMod)) as NodeFs
+  expect(fs.existsSync('public/_headers')).toBe(true)
+  const headers = fs.readFileSync('public/_headers', 'utf-8')
+  expect(headers).toContain('/media/*')
+  expect(headers).toContain('/music/*')
+  expect(headers).toContain('Cache-Control: public, max-age=2592000')
 })
